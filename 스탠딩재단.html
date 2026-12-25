@@ -1,0 +1,2911 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>스탠딩 재단기</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <style>
+    :root {
+      --bg-color: #121318;
+      --surface-color: #1b1d24;
+      --surface-sub: #232630;
+      --surface-hover: #2c303d;
+      --border-color: #323644;
+      --primary-color: #5c7cfa;
+      --primary-hover: #4c6ef5;
+      --text-main: #f1f3f5;
+      --text-sub: #9ea6b2;
+      --danger-color: #fa5252;
+      --danger-bg: rgba(250, 82, 82, 0.14);
+      --warn-color: #fcc419;
+      --warn-bg: rgba(252, 196, 25, 0.14);
+      --ok-color: #40c057;
+      --ok-bg: rgba(64, 192, 87, 0.14);
+      --badge-bg: rgba(92, 124, 250, 0.16);
+      --badge-text: #91a7ff;
+      --checker-a: #252830;
+      --checker-b: #1c1e24;
+      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.35);
+    }
+
+    [data-theme="light"] {
+      --bg-color: #f4f6f9;
+      --surface-color: #ffffff;
+      --surface-sub: #f8f9fa;
+      --surface-hover: #e9ecef;
+      --border-color: #dee2e6;
+      --primary-color: #4263eb;
+      --primary-hover: #364fc7;
+      --text-main: #212529;
+      --text-sub: #6c757d;
+      --danger-color: #e03131;
+      --danger-bg: rgba(224, 49, 49, 0.1);
+      --warn-color: #e67700;
+      --warn-bg: rgba(230, 119, 0, 0.12);
+      --ok-color: #2f9e44;
+      --ok-bg: rgba(47, 158, 68, 0.12);
+      --badge-bg: rgba(66, 99, 235, 0.12);
+      --badge-text: #364fc7;
+      --checker-a: #e9ecef;
+      --checker-b: #f8f9fa;
+      --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    svg {
+      display: block;
+      flex-shrink: 0;
+    }
+
+    header {
+      background-color: var(--surface-color);
+      border-bottom: 1px solid var(--border-color);
+      padding: 12px 24px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* 1행: 좌측 타이틀 + 중앙 규격/저장 + 우측 구석 테마 토글 */
+    .header-row-1 {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      margin-right: 8px;
+    }
+
+    .row1-main-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .row1-right-corner {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+    }
+
+    .control-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface-sub);
+      padding: 4px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      height: 34px;
+    }
+
+    .control-group label {
+      font-size: 0.78rem;
+      color: var(--text-sub);
+      white-space: nowrap;
+    }
+
+    input[type="number"],
+    input[type="text"],
+    select {
+      background: var(--surface-color);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      height: 26px;
+      transition: border-color 0.15s ease;
+    }
+
+    select.standalone-select {
+      height: 34px;
+      background: var(--surface-sub);
+      padding: 0 10px;
+    }
+
+    input[type="number"]:focus,
+    input[type="text"]:focus,
+    select:focus {
+      outline: none;
+      border-color: var(--primary-color);
+    }
+
+    .control-group input[type="number"] {
+      width: 64px;
+      text-align: center;
+    }
+
+    .ratio-badge {
+      font-size: 0.74rem;
+      background: var(--badge-bg);
+      color: var(--badge-text);
+      padding: 2px 7px;
+      border-radius: 5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .size-status-badge {
+      font-size: 0.75rem;
+      padding: 0 10px;
+      height: 34px;
+      display: inline-flex;
+      align-items: center;
+      border-radius: 8px;
+      font-weight: 600;
+      background: var(--ok-bg);
+      color: var(--ok-color);
+      white-space: nowrap;
+    }
+
+    .size-status-badge.over {
+      background: var(--warn-bg);
+      color: var(--warn-color);
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 8px;
+      padding: 0 12px;
+      height: 34px;
+      font-size: 0.81rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn-sm {
+      height: 28px;
+      padding: 0 9px;
+      font-size: 0.77rem;
+      border-radius: 6px;
+    }
+
+    .btn-primary {
+      background-color: var(--primary-color);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background-color: var(--primary-hover);
+    }
+
+    .btn-primary:disabled,
+    .btn-secondary:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      background-color: var(--surface-sub);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background-color: var(--surface-hover);
+    }
+
+    .btn-secondary.active {
+      border-color: var(--primary-color);
+      background-color: var(--badge-bg);
+      color: var(--badge-text);
+    }
+
+    .btn-secondary.locked-active {
+      border-color: var(--warn-color);
+      background-color: var(--warn-bg);
+      color: var(--warn-color);
+    }
+
+    .btn-icon {
+      padding: 0;
+      width: 34px;
+      height: 34px;
+    }
+
+    .btn-icon-xs {
+      padding: 0;
+      width: 24px;
+      height: 24px;
+      border-radius: 5px;
+    }
+
+    .btn-danger {
+      background-color: var(--danger-bg);
+      color: var(--danger-color);
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      filter: brightness(0.95);
+    }
+
+    /* 2행: 일괄 파일명 & 편집/보기 도구 */
+    .header-row-2 {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-color);
+    }
+
+    .toolbar-cluster {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .cluster-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-sub);
+      margin-right: 2px;
+    }
+
+    .batch-rename-box input[type="text"] {
+      width: 96px;
+      height: 30px;
+    }
+
+    .batch-rename-box input[type="number"] {
+      width: 54px;
+      height: 30px;
+      text-align: center;
+    }
+
+    /* 3행: 폴더 탭 & 폴더 관리 & 다중 선택 일괄 이동 */
+    .header-row-3 {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-color);
+    }
+
+    .folder-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .folder-tab {
+      background: var(--surface-sub);
+      color: var(--text-sub);
+      border: 1px solid var(--border-color);
+      height: 30px;
+      padding: 0 11px;
+      border-radius: 7px;
+      font-size: 0.79rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .folder-tab.active {
+      background: var(--badge-bg);
+      color: var(--badge-text);
+      border-color: var(--primary-color);
+    }
+
+    .folder-actions-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .folder-actions-right input[type="text"] {
+      width: 130px;
+      height: 30px;
+    }
+
+    .bulk-move-bar {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      background: var(--badge-bg);
+      border: 1px solid var(--primary-color);
+      padding: 2px 8px;
+      border-radius: 7px;
+      height: 30px;
+    }
+
+    .bulk-move-bar.visible {
+      display: inline-flex;
+    }
+
+    .bulk-move-bar span {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--badge-text);
+    }
+
+    .bulk-move-bar select {
+      height: 22px;
+      font-size: 0.75rem;
+      padding: 0 6px;
+    }
+
+    main {
+      flex: 1;
+      padding: 20px 24px;
+      max-width: 1640px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .drop-zone {
+      border: 2px dashed var(--border-color);
+      background-color: var(--surface-color);
+      border-radius: 12px;
+      padding: 22px 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      margin-bottom: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .drop-zone.drag-over {
+      border-color: var(--primary-color);
+      background-color: var(--badge-bg);
+    }
+
+    .drop-zone-icon {
+      color: var(--primary-color);
+    }
+
+    .drop-zone p {
+      font-size: 0.92rem;
+      font-weight: 600;
+    }
+
+    .drop-zone span {
+      font-size: 0.78rem;
+      color: var(--text-sub);
+    }
+
+    .grid-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      background-color: var(--surface-color);
+      border: 2px solid var(--border-color);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.15s ease;
+    }
+
+    .card.selected {
+      border-color: var(--primary-color);
+    }
+
+    .card.pos-locked {
+      border-color: rgba(252, 196, 25, 0.55);
+    }
+
+    .card-header {
+      padding: 7px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      border-bottom: 1px solid var(--border-color);
+      font-size: 0.76rem;
+      color: var(--text-sub);
+    }
+
+    .card-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .card-check {
+      width: 14px;
+      height: 14px;
+      accent-color: var(--primary-color);
+      cursor: pointer;
+    }
+
+    .order-tag {
+      font-size: 0.71rem;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: var(--surface-sub);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+    }
+
+    .card-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .canvas-wrapper {
+      position: relative;
+      width: 100%;
+      height: 360px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    .canvas-wrapper.bg-checker {
+      background-color: var(--checker-b);
+      background-image:
+        linear-gradient(45deg, var(--checker-a) 25%, transparent 25%),
+        linear-gradient(-45deg, var(--checker-a) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, var(--checker-a) 75%),
+        linear-gradient(-45deg, transparent 75%, var(--checker-a) 75%);
+      background-size: 20px 20px;
+      background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+    }
+
+    .canvas-wrapper.bg-light {
+      background-color: #ffffff;
+    }
+
+    .canvas-wrapper.bg-dark {
+      background-color: #0e0f13;
+    }
+
+    canvas {
+      display: block;
+      cursor: grab;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+    }
+
+    canvas.locked-cursor {
+      cursor: not-allowed;
+    }
+
+    canvas:active:not(.locked-cursor) {
+      cursor: grabbing;
+    }
+
+    /* 200% 돋보기 오버레이 */
+    .loupe-overlay {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      border: 2px solid var(--primary-color);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+      pointer-events: none;
+      display: none;
+      overflow: hidden;
+      background: var(--checker-b);
+      z-index: 10;
+    }
+
+    .loupe-overlay canvas {
+      width: 96px;
+      height: 96px;
+      box-shadow: none;
+    }
+
+    .card-body {
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .folder-assign-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.77rem;
+      color: var(--text-sub);
+    }
+
+    .folder-assign-row select {
+      flex: 1;
+      padding: 0 8px;
+      height: 26px;
+      font-size: 0.77rem;
+    }
+
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .slider-row label {
+      font-size: 0.77rem;
+      color: var(--text-sub);
+      width: 44px;
+    }
+
+    .slider-row input[type="range"] {
+      flex: 1;
+      accent-color: var(--primary-color);
+      cursor: pointer;
+    }
+
+    .slider-row span {
+      font-size: 0.77rem;
+      width: 42px;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .filename-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .filename-input {
+      flex: 1;
+      height: 28px;
+    }
+
+    .ext-label {
+      font-size: 0.78rem;
+      color: var(--text-sub);
+    }
+
+    .card-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .card-actions button {
+      flex: 1;
+      height: 30px;
+      padding: 0 8px;
+      font-size: 0.77rem;
+    }
+
+    /* 모달 공통 */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      z-index: 300;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: var(--surface-color);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      width: 100%;
+      max-width: 1400px;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      overflow: hidden;
+    }
+
+    .modal-header {
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .modal-header h2 {
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .modal-header p {
+      font-size: 0.78rem;
+      color: var(--text-sub);
+      margin-top: 2px;
+    }
+
+    .modal-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .compare-stage-wrap {
+      flex: 1;
+      padding: 24px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      display: flex;
+      align-items: flex-end;
+      gap: 18px;
+      min-height: 440px;
+    }
+
+    .compare-stage-wrap.bg-checker {
+      background-color: var(--checker-b);
+      background-image:
+        linear-gradient(45deg, var(--checker-a) 25%, transparent 25%),
+        linear-gradient(-45deg, var(--checker-a) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, var(--checker-a) 75%),
+        linear-gradient(-45deg, transparent 75%, var(--checker-a) 75%);
+      background-size: 20px 20px;
+      background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+    }
+
+    .compare-stage-wrap.bg-light {
+      background-color: #ffffff;
+    }
+
+    .compare-stage-wrap.bg-dark {
+      background-color: #0e0f13;
+    }
+
+    .compare-slot {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+      background: var(--surface-color);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 10px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .compare-slot canvas {
+      cursor: default;
+      box-shadow: none;
+      border: 1px dashed rgba(92, 124, 250, 0.5);
+    }
+
+    .compare-slot-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      max-width: 180px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .compare-slot select {
+      width: 180px;
+      font-size: 0.74rem;
+      height: 26px;
+    }
+
+    .compare-slot-control {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      width: 180px;
+      font-size: 0.72rem;
+      color: var(--text-sub);
+    }
+
+    .compare-slot-control input[type="range"] {
+      flex: 1;
+      accent-color: var(--primary-color);
+    }
+
+    /* 스탠딩 붙이기 모달 */
+    .stitch-body {
+      flex: 1;
+      padding: 18px 20px;
+      overflow: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .stitch-order-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 12px;
+      background: var(--surface-sub);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+    }
+
+    .stitch-panel-label {
+      font-size: 0.77rem;
+      font-weight: 700;
+      color: var(--text-sub);
+    }
+
+    .stitch-selector-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .stitch-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background: var(--surface-color);
+      font-size: 0.78rem;
+    }
+
+    .stitch-chip.checked {
+      border-color: var(--primary-color);
+      background: var(--badge-bg);
+      color: var(--badge-text);
+      font-weight: 600;
+    }
+
+    .stitch-chip label {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+    }
+
+    .stitch-preview-box {
+      flex: 1;
+      min-height: 320px;
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: auto;
+    }
+
+    .stitch-preview-box.bg-checker {
+      background-color: var(--checker-b);
+      background-image:
+        linear-gradient(45deg, var(--checker-a) 25%, transparent 25%),
+        linear-gradient(-45deg, var(--checker-a) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, var(--checker-a) 75%),
+        linear-gradient(-45deg, transparent 75%, var(--checker-a) 75%);
+      background-size: 20px 20px;
+      background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+    }
+
+    .stitch-preview-box.bg-white {
+      background-color: #ffffff;
+    }
+
+    .stitch-preview-box canvas {
+      max-width: 100%;
+      max-height: 440px;
+      width: auto;
+      height: auto;
+      cursor: default;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <!-- 1행: 타이틀 / 규격·포맷·저장 / 우측 구석 다크·화이트 토글 -->
+    <div class="header-row-1">
+      <div class="row1-main-controls">
+        <h1 class="brand-title">스탠딩 재단기</h1>
+
+        <select id="presetSelect" class="standalone-select" title="해상도 프리셋">
+          <option value="720x1440">유료 플랜 세로 · 720×1440</option>
+          <option value="1000x1000">유료 플랜 정방 · 1000×1000</option>
+          <option value="1440x1440">유료 플랜 고해상도 · 1440×1440</option>
+          <option value="360x720">무료 플랜 세로 · 360×720</option>
+          <option value="720x720">무료 플랜 정방 · 720×720</option>
+          <option value="custom">직접 입력</option>
+        </select>
+
+        <div class="control-group">
+          <label for="targetWidth">너비</label>
+          <input type="number" id="targetWidth" value="720" min="10" max="8000" />
+          <button type="button" class="btn-secondary btn-icon-xs" id="lockRatioBtn" title="비율 잠금 전환">
+            <svg id="iconUnlocked" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 9.9-1"></path>
+            </svg>
+            <svg id="iconLocked" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+          </button>
+          <label for="targetHeight">높이</label>
+          <input type="number" id="targetHeight" value="1440" min="10" max="8000" />
+          <span class="ratio-badge" id="ratioDisplay">1 : 2</span>
+        </div>
+
+        <div class="control-group">
+          <label for="formatSelect">포맷</label>
+          <select id="formatSelect">
+            <option value="image/png">PNG</option>
+            <option value="image/webp">WEBP</option>
+          </select>
+          <label for="qualityRange">품질</label>
+          <input type="range" id="qualityRange" min="20" max="100" step="5" value="90" style="width:58px;" />
+          <span id="qualityLabel" style="font-size:0.75rem; width:32px; text-align:right;">90%</span>
+        </div>
+
+        <span class="size-status-badge" id="sizeSpecBadge">~0.00MB</span>
+
+        <button type="button" class="btn-secondary" id="addFileBtn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+          이미지 추가
+        </button>
+
+        <select id="zipStructureSelect" class="standalone-select" title="전체 ZIP 압축 폴더 구조">
+          <option value="folders">ZIP: 폴더별 정리</option>
+          <option value="flat">ZIP: 한 폴더에 모으기</option>
+        </select>
+
+        <button type="button" class="btn-primary" id="downloadAllBtn" disabled>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          <span id="downloadAllText">전체 저장 (0)</span>
+        </button>
+      </div>
+
+      <!-- 우측 구석 화이트/다크 모드 전환 토글 -->
+      <div class="row1-right-corner">
+        <button type="button" class="btn-secondary btn-icon" id="themeToggleBtn" title="화이트 / 블랙 모드 전환" aria-label="테마 전환">
+          <svg id="sunIcon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+          <svg id="moonIcon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- 2행: 일괄 파일명 / 편집 & 보기 도구 -->
+    <div class="header-row-2">
+      <div class="toolbar-cluster batch-rename-box">
+        <span class="cluster-label">일괄 파일명</span>
+        <input type="text" id="batchPrefix" placeholder="접두사 (예: NPC_)" />
+        <input type="text" id="batchBase" placeholder="기본명 (비우면 유지)" />
+        <input type="number" id="batchStartNum" value="1" min="0" title="시작 번호" />
+        <input type="text" id="batchSuffix" placeholder="접미사 (예: _기본)" />
+        <button type="button" class="btn-secondary btn-sm" id="applyBatchNameBtn">적용</button>
+      </div>
+
+      <div class="toolbar-cluster">
+        <button type="button" class="btn-secondary btn-sm" id="undoBtn" disabled title="되돌리기 (Ctrl+Z)">되돌리기</button>
+        <button type="button" class="btn-secondary btn-sm" id="resetAllFramesBtn" title="현재 화면의 잠기지 않은 모든 프레임을 하단 기준 초기화">전체 프레임 초기화</button>
+        <button type="button" class="btn-danger btn-sm" id="clearAllBtn">전체 삭제</button>
+
+        <button type="button" class="btn-secondary btn-sm active" id="moveModeToggleBtn">
+          <span id="moveModeText">이동: 일괄</span>
+        </button>
+        <button type="button" class="btn-secondary btn-sm" id="canvasBgToggleBtn">
+          <span id="canvasBgText">배경: 체크</span>
+        </button>
+        <button type="button" class="btn-secondary btn-sm active" id="toggleGuidesBtn">가이드선</button>
+        <button type="button" class="btn-secondary btn-sm" id="toggleLoupeBtn" title="캔버스 위 마우스 위치를 200% 확대해 경계선 확인">200% 돋보기</button>
+        <button type="button" class="btn-secondary btn-sm" id="openCompareBtn">스탠딩 비교</button>
+        <button type="button" class="btn-secondary btn-sm" id="openStitchBtn">스탠딩 붙이기</button>
+      </div>
+    </div>
+
+    <!-- 3행: 폴더 탭 & 폴더 이름 수정/삭제 & 선택 카드 일괄 이동 -->
+    <div class="header-row-3">
+      <div class="folder-tabs" id="folderTabs"></div>
+
+      <div class="folder-actions-right">
+        <div class="bulk-move-bar" id="bulkMoveBar">
+          <span id="bulkSelectedCount">0개 선택</span>
+          <select id="bulkTargetFolderSelect"></select>
+          <button type="button" class="btn-primary btn-sm" id="bulkMoveApplyBtn" style="height:22px; padding:0 8px;">폴더 이동</button>
+          <button type="button" class="btn-secondary btn-sm" id="bulkClearCheckBtn" style="height:22px; padding:0 7px;">해제</button>
+        </div>
+
+        <button type="button" class="btn-secondary btn-sm" id="renameFolderBtn" style="display:none;">폴더 이름 변경</button>
+        <button type="button" class="btn-danger btn-sm" id="deleteFolderBtn" style="display:none;">폴더 삭제</button>
+
+        <input type="text" id="newFolderName" placeholder="새 캐릭터 폴더명" />
+        <button type="button" class="btn-secondary btn-sm" id="createFolderBtn">+ 폴더 추가</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <input type="file" id="fileInput" accept="image/*" multiple hidden />
+
+    <div class="drop-zone" id="dropZone">
+      <div class="drop-zone-icon">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+          <polyline points="17 8 12 3 7 8"></polyline>
+          <line x1="12" y1="3" x2="12" y2="15"></line>
+        </svg>
+      </div>
+      <p>여기로 스탠딩 이미지를 드래그하거나 클릭하여 불러오세요</p>
+      <span>PNG, JPG, WEBP 지원 · 마우스 휠 확대/축소 · 방향키 미세 이동 · 스페이스바+드래그 화면 이동</span>
+    </div>
+
+    <div class="grid-container" id="gridContainer"></div>
+  </main>
+
+  <!-- 스탠딩 비교 모달 -->
+  <div class="modal-backdrop" id="compareBackdrop">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div>
+          <h2>스탠딩 나란히 크기 비교</h2>
+          <p>폴더별로 대표 스탠딩 1개씩만 나란히 세워 캐릭터 키와 화면 점유율을 비교합니다.</p>
+        </div>
+        <button type="button" class="btn-secondary" id="closeCompareBtn">닫기</button>
+      </div>
+      <div class="compare-stage-wrap bg-checker" id="compareStage"></div>
+    </div>
+  </div>
+
+  <!-- 스탠딩 붙이기 모달 (가로 / 세로 / 격자 2×2 등 다중 배치 지원) -->
+  <div class="modal-backdrop" id="stitchBackdrop">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div>
+          <h2>크롭된 스탠딩 이어 붙이기</h2>
+          <p id="stitchGuideDesc">가로·세로 일렬 또는 위/아래 그리드(예: 2열 → 2×2)로 배치하고, 간격(음수 입력 시 겹침)과 배경을 조절해 저장합니다.</p>
+        </div>
+        <div class="modal-toolbar">
+          <div class="control-group">
+            <label for="stitchLayoutSelect">배치</label>
+            <select id="stitchLayoutSelect">
+              <option value="horizontal">가로 일렬 (→)</option>
+              <option value="vertical">세로 일렬 (↓)</option>
+              <option value="grid">격자 그리드 (위/아래)</option>
+            </select>
+          </div>
+          <div class="control-group" id="stitchColsGroup" style="display:none;">
+            <label for="stitchColsInput">열(가로 칸)</label>
+            <input type="number" id="stitchColsInput" value="2" min="1" max="12" style="width:54px;" title="한 줄에 배치할 스탠딩 수 (2 입력 시 위 2개, 아래 2개)" />
+          </div>
+          <div class="control-group">
+            <label for="stitchGapInput" id="stitchGapXLabel">간격(px)</label>
+            <input type="number" id="stitchGapInput" value="0" min="-500" max="500" style="width:68px;" title="음수 입력 시 캐릭터가 서로 겹칩니다" />
+          </div>
+          <div class="control-group" id="stitchGapYGroup" style="display:none;">
+            <label for="stitchGapYInput">세로 간격</label>
+            <input type="number" id="stitchGapYInput" value="0" min="-500" max="500" style="width:68px;" title="위·아래 줄 간격 (음수 입력 시 겹침)" />
+          </div>
+          <div class="control-group">
+            <label for="stitchBgSelect">배경</label>
+            <select id="stitchBgSelect">
+              <option value="transparent">투명 배경</option>
+              <option value="white">기본 흰색 배경</option>
+            </select>
+          </div>
+          <button type="button" class="btn-primary" id="downloadStitchedBtn">합본 이미지 저장</button>
+          <button type="button" class="btn-secondary" id="closeStitchBtn">닫기</button>
+        </div>
+      </div>
+      <div class="stitch-body">
+        <div class="stitch-order-panel">
+          <span class="stitch-panel-label" id="stitchOrderLabel">합본 대상 및 배치 순서 (체크 후 순서 버튼으로 배치 위치 변경)</span>
+          <div class="stitch-selector-list" id="stitchSelectorList"></div>
+        </div>
+        <div class="stitch-preview-box bg-checker" id="stitchPreviewBox">
+          <canvas id="stitchCanvas"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const fileInput = document.getElementById('fileInput');
+    const dropZone = document.getElementById('dropZone');
+    const addFileBtn = document.getElementById('addFileBtn');
+    const clearAllBtn = document.getElementById('clearAllBtn');
+    const resetAllFramesBtn = document.getElementById('resetAllFramesBtn');
+    const undoBtn = document.getElementById('undoBtn');
+    const downloadAllBtn = document.getElementById('downloadAllBtn');
+    const downloadAllText = document.getElementById('downloadAllText');
+    const zipStructureSelect = document.getElementById('zipStructureSelect');
+    const gridContainer = document.getElementById('gridContainer');
+
+    const targetWidthInput = document.getElementById('targetWidth');
+    const targetHeightInput = document.getElementById('targetHeight');
+    const ratioDisplay = document.getElementById('ratioDisplay');
+    const presetSelect = document.getElementById('presetSelect');
+    const lockRatioBtn = document.getElementById('lockRatioBtn');
+    const iconUnlocked = document.getElementById('iconUnlocked');
+    const iconLocked = document.getElementById('iconLocked');
+    const formatSelect = document.getElementById('formatSelect');
+    const qualityRange = document.getElementById('qualityRange');
+    const qualityLabel = document.getElementById('qualityLabel');
+    const sizeSpecBadge = document.getElementById('sizeSpecBadge');
+
+    const themeToggleBtn = document.getElementById('themeToggleBtn');
+    const sunIcon = document.getElementById('sunIcon');
+    const moonIcon = document.getElementById('moonIcon');
+
+    const batchPrefixInput = document.getElementById('batchPrefix');
+    const batchBaseInput = document.getElementById('batchBase');
+    const batchStartNumInput = document.getElementById('batchStartNum');
+    const batchSuffixInput = document.getElementById('batchSuffix');
+    const applyBatchNameBtn = document.getElementById('applyBatchNameBtn');
+
+    const moveModeToggleBtn = document.getElementById('moveModeToggleBtn');
+    const moveModeText = document.getElementById('moveModeText');
+    const canvasBgToggleBtn = document.getElementById('canvasBgToggleBtn');
+    const canvasBgText = document.getElementById('canvasBgText');
+    const toggleGuidesBtn = document.getElementById('toggleGuidesBtn');
+    const toggleLoupeBtn = document.getElementById('toggleLoupeBtn');
+
+    const folderTabs = document.getElementById('folderTabs');
+    const renameFolderBtn = document.getElementById('renameFolderBtn');
+    const deleteFolderBtn = document.getElementById('deleteFolderBtn');
+    const newFolderNameInput = document.getElementById('newFolderName');
+    const createFolderBtn = document.getElementById('createFolderBtn');
+
+    const bulkMoveBar = document.getElementById('bulkMoveBar');
+    const bulkSelectedCount = document.getElementById('bulkSelectedCount');
+    const bulkTargetFolderSelect = document.getElementById('bulkTargetFolderSelect');
+    const bulkMoveApplyBtn = document.getElementById('bulkMoveApplyBtn');
+    const bulkClearCheckBtn = document.getElementById('bulkClearCheckBtn');
+
+    const openCompareBtn = document.getElementById('openCompareBtn');
+    const closeCompareBtn = document.getElementById('closeCompareBtn');
+    const compareBackdrop = document.getElementById('compareBackdrop');
+    const compareStage = document.getElementById('compareStage');
+
+    const openStitchBtn = document.getElementById('openStitchBtn');
+    const closeStitchBtn = document.getElementById('closeStitchBtn');
+    const stitchBackdrop = document.getElementById('stitchBackdrop');
+    const stitchLayoutSelect = document.getElementById('stitchLayoutSelect');
+    const stitchColsGroup = document.getElementById('stitchColsGroup');
+    const stitchColsInput = document.getElementById('stitchColsInput');
+    const stitchGapXLabel = document.getElementById('stitchGapXLabel');
+    const stitchGapInput = document.getElementById('stitchGapInput');
+    const stitchGapYGroup = document.getElementById('stitchGapYGroup');
+    const stitchGapYInput = document.getElementById('stitchGapYInput');
+    const stitchBgSelect = document.getElementById('stitchBgSelect');
+    const stitchOrderLabel = document.getElementById('stitchOrderLabel');
+    const stitchSelectorList = document.getElementById('stitchSelectorList');
+    const stitchPreviewBox = document.getElementById('stitchPreviewBox');
+    const stitchCanvas = document.getElementById('stitchCanvas');
+    const downloadStitchedBtn = document.getElementById('downloadStitchedBtn');
+
+    const STORAGE_META_KEY = 'standing_cutter_meta_v7';
+    const DB_NAME = 'StandingCutterDB';
+    const DB_STORE = 'session_state';
+    const DB_KEY = 'current_project';
+
+    const BG_MODES = ['checker', 'light', 'dark'];
+    const BG_LABELS = { checker: '배경: 체크', light: '배경: 밝음', dark: '배경: 어두움' };
+
+    let folders = [{ id: 'default', name: '기본 폴더' }];
+    let activeFolderId = 'ALL';
+    let folderRepresentativeMap = {};
+
+    let items = [];
+    let checkedCardIds = new Set();
+    let stitchOrderList = [];
+
+    let targetWidth = 720;
+    let targetHeight = 1440;
+    let isRatioLocked = false;
+    let lockedRatio = targetWidth / targetHeight;
+    let outputQuality = 0.9;
+    let isBatchMoveMode = true;
+    let canvasBgMode = 'checker';
+    let showGuides = true;
+    let isLoupeEnabled = false;
+
+    let undoStack = [];
+    const MAX_UNDO = 30;
+    let isRestoring = false;
+
+    let draggingItem = null;
+    let dragStartX = 0;
+    let dragStartY = 0;
+    let dragSnapshotTaken = false;
+    let selectedItemId = null;
+
+    function openDB() {
+      return new Promise((resolve, reject) => {
+        if (!('indexedDB' in window)) return reject(new Error('IndexedDB 미지원'));
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(DB_STORE)) {
+            db.createObjectStore(DB_STORE);
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function saveSessionToDB() {
+      if (isRestoring) return;
+      try {
+        const meta = {
+          theme: document.documentElement.getAttribute('data-theme') || 'dark',
+          folders,
+          activeFolderId,
+          folderRepresentativeMap,
+          stitchOrderList,
+          stitchLayout: stitchLayoutSelect.value,
+          stitchCols: parseInt(stitchColsInput.value, 10) || 2,
+          stitchGapX: parseInt(stitchGapInput.value, 10) || 0,
+          stitchGapY: parseInt(stitchGapYInput.value, 10) || 0,
+          stitchBg: stitchBgSelect.value,
+          targetWidth,
+          targetHeight,
+          isRatioLocked,
+          lockedRatio,
+          outputQuality,
+          isBatchMoveMode,
+          canvasBgMode,
+          showGuides,
+          isLoupeEnabled,
+          format: formatSelect.value,
+          preset: presetSelect.value,
+          zipStructure: zipStructureSelect.value,
+          batchPrefix: batchPrefixInput.value,
+          batchBase: batchBaseInput.value,
+          batchStartNum: batchStartNumInput.value,
+          batchSuffix: batchSuffixInput.value
+        };
+        localStorage.setItem(STORAGE_META_KEY, JSON.stringify(meta));
+
+        const serializedItems = items.map(item => ({
+          id: item.id,
+          folderId: item.folderId || 'default',
+          dataUrl: item.dataUrl,
+          originalName: item.originalName,
+          filename: item.filename,
+          centerX: item.centerX,
+          centerY: item.centerY,
+          zoom: item.zoom,
+          flipX: item.flipX,
+          posLocked: item.posLocked,
+          bounds: item.bounds
+        }));
+
+        const db = await openDB();
+        const tx = db.transaction(DB_STORE, 'readwrite');
+        tx.objectStore(DB_STORE).put({ meta, items: serializedItems }, DB_KEY);
+      } catch (err) {
+        // 스토리지 한계 시 무시
+      }
+    }
+
+    function updateSizeSpecBadge() {
+      const pixels = targetWidth * targetHeight;
+      const mime = formatSelect.value;
+      const bytesPerPixel = mime === 'image/webp'
+        ? (0.18 + outputQuality * 0.55)
+        : (0.85 + outputQuality * 0.85);
+      const estMB = (pixels * bytesPerPixel) / (1024 * 1024);
+
+      if (estMB > 1.0) {
+        sizeSpecBadge.textContent = `~${estMB.toFixed(2)}MB (1MB 초과)`;
+        sizeSpecBadge.classList.add('over');
+      } else {
+        sizeSpecBadge.textContent = `~${estMB.toFixed(2)}MB`;
+        sizeSpecBadge.classList.remove('over');
+      }
+    }
+
+    function updateBulkMoveBar() {
+      const validIds = new Set(items.map(i => i.id));
+      for (const id of checkedCardIds) {
+        if (!validIds.has(id)) checkedCardIds.delete(id);
+      }
+
+      if (checkedCardIds.size > 0) {
+        bulkMoveBar.classList.add('visible');
+        bulkSelectedCount.textContent = `${checkedCardIds.size}개 선택`;
+        bulkTargetFolderSelect.innerHTML = folders.map(f =>
+          `<option value="${f.id}">${f.name}</option>`
+        ).join('');
+      } else {
+        bulkMoveBar.classList.remove('visible');
+      }
+    }
+
+    function renderFolderTabs() {
+      folderTabs.innerHTML = '';
+
+      const allBtn = document.createElement('button');
+      allBtn.type = 'button';
+      allBtn.className = `folder-tab${activeFolderId === 'ALL' ? ' active' : ''}`;
+      allBtn.textContent = `전체 (${items.length})`;
+      allBtn.addEventListener('click', () => {
+        activeFolderId = 'ALL';
+        renderFolderTabs();
+        rebuildVisibleCards();
+        saveSessionToDB();
+      });
+      folderTabs.appendChild(allBtn);
+
+      folders.forEach(f => {
+        const count = items.filter(i => (i.folderId || 'default') === f.id).length;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `folder-tab${activeFolderId === f.id ? ' active' : ''}`;
+        btn.textContent = `${f.name} (${count})`;
+        btn.addEventListener('click', () => {
+          activeFolderId = f.id;
+          renderFolderTabs();
+          rebuildVisibleCards();
+          saveSessionToDB();
+        });
+        folderTabs.appendChild(btn);
+      });
+
+      const isCustomFolder = activeFolderId !== 'ALL' && activeFolderId !== 'default';
+      renameFolderBtn.style.display = activeFolderId !== 'ALL' ? 'inline-flex' : 'none';
+      deleteFolderBtn.style.display = isCustomFolder ? 'inline-flex' : 'none';
+      updateBulkMoveBar();
+    }
+
+    createFolderBtn.addEventListener('click', () => {
+      const name = newFolderNameInput.value.trim();
+      if (!name) return;
+      const id = `folder_${Date.now()}`;
+      folders.push({ id, name });
+      activeFolderId = id;
+      newFolderNameInput.value = '';
+      renderFolderTabs();
+      rebuildVisibleCards();
+      saveSessionToDB();
+    });
+
+    newFolderNameInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        createFolderBtn.click();
+      }
+    });
+
+    renameFolderBtn.addEventListener('click', () => {
+      if (activeFolderId === 'ALL') return;
+      const folder = folders.find(f => f.id === activeFolderId);
+      if (!folder) return;
+      const nextName = prompt('새 폴더 이름을 입력하세요:', folder.name);
+      if (!nextName || !nextName.trim()) return;
+      folder.name = nextName.trim();
+      renderFolderTabs();
+      rebuildVisibleCards();
+      saveSessionToDB();
+    });
+
+    deleteFolderBtn.addEventListener('click', () => {
+      if (activeFolderId === 'ALL' || activeFolderId === 'default') return;
+      const folder = folders.find(f => f.id === activeFolderId);
+      if (!folder) return;
+      if (!confirm(`'${folder.name}' 폴더를 삭제할까요? 내부 이미지는 '기본 폴더'로 이동됩니다.`)) return;
+
+      pushUndoSnapshot();
+      items.forEach(item => {
+        if (item.folderId === activeFolderId) item.folderId = 'default';
+      });
+      delete folderRepresentativeMap[activeFolderId];
+      folders = folders.filter(f => f.id !== activeFolderId);
+      activeFolderId = 'ALL';
+      renderFolderTabs();
+      rebuildVisibleCards();
+      saveSessionToDB();
+    });
+
+    bulkMoveApplyBtn.addEventListener('click', () => {
+      if (checkedCardIds.size === 0) return;
+      const targetId = bulkTargetFolderSelect.value;
+      if (!targetId) return;
+
+      pushUndoSnapshot();
+      items.forEach(item => {
+        if (checkedCardIds.has(item.id)) {
+          item.folderId = targetId;
+        }
+      });
+      checkedCardIds.clear();
+      renderFolderTabs();
+      rebuildVisibleCards();
+      saveSessionToDB();
+    });
+
+    bulkClearCheckBtn.addEventListener('click', () => {
+      checkedCardIds.clear();
+      updateBulkMoveBar();
+      document.querySelectorAll('.card-check').forEach(cb => { cb.checked = false; });
+    });
+
+    function getVisibleItems() {
+      if (activeFolderId === 'ALL') return items;
+      return items.filter(i => (i.folderId || 'default') === activeFolderId);
+    }
+
+    function syncStitchOrderList() {
+      const validMap = new Map(items.map(i => [i.id, i]));
+      stitchOrderList = stitchOrderList.filter(entry => validMap.has(entry.id));
+      const existingIds = new Set(stitchOrderList.map(e => e.id));
+      items.forEach(item => {
+        if (!existingIds.has(item.id)) {
+          stitchOrderList.push({ id: item.id, enabled: true });
+        }
+      });
+    }
+
+    function rebuildVisibleCards() {
+      gridContainer.innerHTML = '';
+      const visible = getVisibleItems();
+      visible.forEach(item => renderCard(item));
+      if (selectedItemId) selectCard(selectedItemId);
+      updateBulkMoveBar();
+      if (compareBackdrop.classList.contains('open')) renderCompareStage();
+      if (stitchBackdrop.classList.contains('open')) renderStitchModal();
+    }
+
+    function applyThemeUI(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      sunIcon.style.display = theme === 'dark' ? 'block' : 'none';
+      moonIcon.style.display = theme === 'light' ? 'block' : 'none';
+    }
+
+    function updateMoveModeUI() {
+      moveModeText.textContent = isBatchMoveMode ? '이동: 일괄' : '이동: 개별';
+      moveModeToggleBtn.classList.toggle('active', isBatchMoveMode);
+    }
+
+    function applyCanvasBgMode(mode) {
+      canvasBgMode = mode;
+      canvasBgText.textContent = BG_LABELS[mode] || '배경: 체크';
+      document.querySelectorAll('.canvas-wrapper').forEach(wrap => {
+        wrap.classList.remove('bg-checker', 'bg-light', 'bg-dark');
+        wrap.classList.add(`bg-${mode}`);
+      });
+      compareStage.classList.remove('bg-checker', 'bg-light', 'bg-dark');
+      compareStage.classList.add(`bg-${mode}`);
+    }
+
+    function updateRatioBadge() {
+      const divisor = gcd(targetWidth, targetHeight);
+      const rw = targetWidth / divisor;
+      const rh = targetHeight / divisor;
+      ratioDisplay.textContent = (rw <= 20 && rh <= 20)
+        ? `${rw} : ${rh}`
+        : `1 : ${(targetHeight / targetWidth).toFixed(2)}`;
+    }
+
+    function pushUndoSnapshot() {
+      if (isRestoring) return;
+      const snap = {
+        targetWidth,
+        targetHeight,
+        isRatioLocked,
+        lockedRatio,
+        items: items.map(item => ({
+          id: item.id,
+          folderId: item.folderId || 'default',
+          filename: item.filename,
+          centerX: item.centerX,
+          centerY: item.centerY,
+          zoom: item.zoom,
+          flipX: item.flipX,
+          posLocked: item.posLocked
+        }))
+      };
+      undoStack.push(snap);
+      if (undoStack.length > MAX_UNDO) undoStack.shift();
+      updateUndoButton();
+    }
+
+    function updateUndoButton() {
+      undoBtn.disabled = undoStack.length === 0;
+    }
+
+    function applyUndo() {
+      if (undoStack.length === 0) return;
+      const snap = undoStack.pop();
+      updateUndoButton();
+
+      isRestoring = true;
+      targetWidth = snap.targetWidth;
+      targetHeight = snap.targetHeight;
+      isRatioLocked = snap.isRatioLocked;
+      lockedRatio = snap.lockedRatio;
+
+      targetWidthInput.value = targetWidth;
+      targetHeightInput.value = targetHeight;
+      lockRatioBtn.classList.toggle('active', isRatioLocked);
+      iconLocked.style.display = isRatioLocked ? 'block' : 'none';
+      iconUnlocked.style.display = isRatioLocked ? 'none' : 'block';
+      updateRatioBadge();
+      updateSizeSpecBadge();
+
+      const byId = new Map(items.map(i => [i.id, i]));
+      const nextItems = [];
+
+      snap.items.forEach(sItem => {
+        const existing = byId.get(sItem.id);
+        if (existing) {
+          existing.folderId = sItem.folderId || 'default';
+          existing.filename = sItem.filename;
+          existing.centerX = sItem.centerX;
+          existing.centerY = sItem.centerY;
+          existing.zoom = Math.max(1.0, sItem.zoom);
+          existing.flipX = sItem.flipX;
+          existing.posLocked = Boolean(sItem.posLocked);
+          clampCropBox(existing);
+          nextItems.push(existing);
+        }
+      });
+
+      items = nextItems;
+      syncStitchOrderList();
+      renderFolderTabs();
+      rebuildVisibleCards();
+      updateDownloadButton();
+      isRestoring = false;
+      saveSessionToDB();
+    }
+
+    undoBtn.addEventListener('click', applyUndo);
+
+    resetAllFramesBtn.addEventListener('click', () => {
+      const targets = getVisibleItems().filter(i => !i.posLocked);
+      if (targets.length === 0) return;
+      pushUndoSnapshot();
+      targets.forEach(item => {
+        item.flipX = false;
+        resetFrameToBottomEdge(item);
+      });
+      rebuildVisibleCards();
+      saveSessionToDB();
+    });
+
+    themeToggleBtn.addEventListener('click', () => {
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      const nextTheme = isDark ? 'light' : 'dark';
+      applyThemeUI(nextTheme);
+      items.forEach(item => drawPreview(item));
+      if (compareBackdrop.classList.contains('open')) renderCompareStage();
+      saveSessionToDB();
+    });
+
+    moveModeToggleBtn.addEventListener('click', () => {
+      isBatchMoveMode = !isBatchMoveMode;
+      updateMoveModeUI();
+      saveSessionToDB();
+    });
+
+    canvasBgToggleBtn.addEventListener('click', () => {
+      const idx = BG_MODES.indexOf(canvasBgMode);
+      const nextMode = BG_MODES[(idx + 1) % BG_MODES.length];
+      applyCanvasBgMode(nextMode);
+      saveSessionToDB();
+    });
+
+    lockRatioBtn.addEventListener('click', () => {
+      pushUndoSnapshot();
+      isRatioLocked = !isRatioLocked;
+      lockedRatio = targetWidth / targetHeight;
+      lockRatioBtn.classList.toggle('active', isRatioLocked);
+      iconLocked.style.display = isRatioLocked ? 'block' : 'none';
+      iconUnlocked.style.display = isRatioLocked ? 'none' : 'block';
+      saveSessionToDB();
+    });
+
+    toggleGuidesBtn.addEventListener('click', () => {
+      showGuides = !showGuides;
+      toggleGuidesBtn.classList.toggle('active', showGuides);
+      items.forEach(item => drawPreview(item));
+      saveSessionToDB();
+    });
+
+    toggleLoupeBtn.addEventListener('click', () => {
+      isLoupeEnabled = !isLoupeEnabled;
+      toggleLoupeBtn.classList.toggle('active', isLoupeEnabled);
+      if (!isLoupeEnabled) {
+        document.querySelectorAll('.loupe-overlay').forEach(el => { el.style.display = 'none'; });
+      }
+      saveSessionToDB();
+    });
+
+    formatSelect.addEventListener('change', () => {
+      const ext = formatSelect.value === 'image/webp' ? '.webp' : '.png';
+      document.querySelectorAll('.ext-label').forEach(el => {
+        el.textContent = ext;
+      });
+      updateSizeSpecBadge();
+      saveSessionToDB();
+    });
+
+    zipStructureSelect.addEventListener('change', () => saveSessionToDB());
+
+    qualityRange.addEventListener('input', (e) => {
+      const pct = parseInt(e.target.value, 10);
+      outputQuality = pct / 100;
+      qualityLabel.textContent = `${pct}%`;
+      updateSizeSpecBadge();
+    });
+
+    qualityRange.addEventListener('change', () => saveSessionToDB());
+
+    function gcd(a, b) {
+      return b === 0 ? a : gcd(b, a % b);
+    }
+
+    function updateTargetDimensions(changedAxis = null, recordHistory = true) {
+      let w = parseInt(targetWidthInput.value, 10);
+      let h = parseInt(targetHeightInput.value, 10);
+
+      if (isRatioLocked && changedAxis) {
+        if (changedAxis === 'w' && w > 0) {
+          h = Math.max(10, Math.round(w / lockedRatio));
+          targetHeightInput.value = h;
+        } else if (changedAxis === 'h' && h > 0) {
+          w = Math.max(10, Math.round(h * lockedRatio));
+          targetWidthInput.value = w;
+        }
+      }
+
+      if (w > 0 && h > 0) {
+        if (recordHistory) pushUndoSnapshot();
+        targetWidth = w;
+        targetHeight = h;
+        if (!isRatioLocked) {
+          lockedRatio = w / h;
+        }
+
+        updateRatioBadge();
+        updateSizeSpecBadge();
+
+        items.forEach(item => {
+          clampCropBox(item);
+          drawPreview(item);
+        });
+        if (compareBackdrop.classList.contains('open')) renderCompareStage();
+        if (stitchBackdrop.classList.contains('open')) drawStitchCanvas();
+        saveSessionToDB();
+      }
+    }
+
+    presetSelect.addEventListener('change', (e) => {
+      if (e.target.value === 'custom') {
+        saveSessionToDB();
+        return;
+      }
+      pushUndoSnapshot();
+      const [w, h] = e.target.value.split('x').map(Number);
+      targetWidthInput.value = w;
+      targetHeightInput.value = h;
+      lockedRatio = w / h;
+      updateTargetDimensions(null, false);
+    });
+
+    targetWidthInput.addEventListener('input', () => {
+      presetSelect.value = 'custom';
+      updateTargetDimensions('w', true);
+    });
+
+    targetHeightInput.addEventListener('input', () => {
+      presetSelect.value = 'custom';
+      updateTargetDimensions('h', true);
+    });
+
+    applyBatchNameBtn.addEventListener('click', () => {
+      const targets = getVisibleItems();
+      if (targets.length === 0) return;
+      pushUndoSnapshot();
+
+      const prefix = batchPrefixInput.value;
+      const base = batchBaseInput.value.trim();
+      const startNum = parseInt(batchStartNumInput.value, 10);
+      const suffix = batchSuffixInput.value;
+      const hasNumbering = !isNaN(startNum);
+
+      targets.forEach((item, index) => {
+        const coreName = base ? base : item.originalName;
+        const numPart = (base && hasNumbering)
+          ? `_${String(startNum + index).padStart(2, '0')}`
+          : '';
+        const newName = `${prefix}${coreName}${numPart}${suffix}`;
+        item.filename = newName;
+        if (item.filenameInput) {
+          item.filenameInput.value = newName;
+        }
+      });
+      saveSessionToDB();
+    });
+
+    dropZone.addEventListener('click', () => fileInput.click());
+    addFileBtn.addEventListener('click', () => fileInput.click());
+
+    fileInput.addEventListener('change', (e) => {
+      handleFiles(e.target.files);
+      fileInput.value = '';
+    });
+
+    ['dragenter', 'dragover'].forEach(ev => {
+      dropZone.addEventListener(ev, (e) => {
+        e.preventDefault();
+        dropZone.classList.add('drag-over');
+      });
+    });
+
+    ['dragleave', 'drop'].forEach(ev => {
+      dropZone.addEventListener(ev, (e) => {
+        e.preventDefault();
+        dropZone.classList.remove('drag-over');
+      });
+    });
+
+    dropZone.addEventListener('drop', (e) => {
+      if (e.dataTransfer.files.length > 0) handleFiles(e.dataTransfer.files);
+    });
+
+    window.addEventListener('dragover', (e) => e.preventDefault());
+    window.addEventListener('drop', (e) => {
+      e.preventDefault();
+      if (e.target !== dropZone && !dropZone.contains(e.target) && e.dataTransfer.files.length > 0) {
+        handleFiles(e.dataTransfer.files);
+      }
+    });
+
+    function getOpaqueBounds(img) {
+      const tempCanvas = document.createElement('canvas');
+      tempCanvas.width = img.width;
+      tempCanvas.height = img.height;
+      const ctx = tempCanvas.getContext('2d');
+      ctx.drawImage(img, 0, 0);
+      const data = ctx.getImageData(0, 0, img.width, img.height).data;
+
+      let minX = img.width, minY = img.height, maxX = 0, maxY = 0;
+      let found = false;
+
+      for (let y = 0; y < img.height; y += 2) {
+        for (let x = 0; x < img.width; x += 2) {
+          const alpha = data[(y * img.width + x) * 4 + 3];
+          if (alpha > 10) {
+            if (x < minX) minX = x;
+            if (x > maxX) maxX = x;
+            if (y < minY) minY = y;
+            if (y > maxY) maxY = y;
+            found = true;
+          }
+        }
+      }
+
+      if (!found) return { x: 0, y: 0, w: img.width, h: img.height };
+      return {
+        x: minX,
+        y: minY,
+        w: Math.max(1, maxX - minX),
+        h: Math.max(1, maxY - minY)
+      };
+    }
+
+    function handleFiles(fileList) {
+      const validFiles = Array.from(fileList).filter(f => f.type.startsWith('image/'));
+      if (validFiles.length === 0) return;
+      pushUndoSnapshot();
+
+      const assignFolder = activeFolderId === 'ALL' ? 'default' : activeFolderId;
+
+      validFiles.forEach(file => {
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          const dataUrl = event.target.result;
+          const img = new Image();
+          img.onload = () => {
+            const baseName = file.name.replace(/\.[^/.]+$/, '');
+            const bounds = getOpaqueBounds(img);
+
+            const item = {
+              id: Date.now() + Math.random(),
+              folderId: assignFolder,
+              img,
+              dataUrl,
+              originalName: baseName,
+              filename: baseName,
+              centerX: bounds.x + bounds.w / 2,
+              centerY: img.height / 2,
+              zoom: 1.0,
+              flipX: false,
+              posLocked: false,
+              bounds
+            };
+
+            resetFrameToBottomEdge(item);
+            items.push(item);
+            syncStitchOrderList();
+            renderFolderTabs();
+            rebuildVisibleCards();
+            selectCard(item.id);
+            updateDownloadButton();
+            saveSessionToDB();
+          };
+          img.src = dataUrl;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function getMaxCropBoxSize(imgW, imgH, targetRatio) {
+      if (imgW / imgH > targetRatio) {
+        return { w: imgH * targetRatio, h: imgH };
+      } else {
+        return { w: imgW, h: imgW / targetRatio };
+      }
+    }
+
+    function resetFrameToBottomEdge(item) {
+      const targetRatio = targetWidth / targetHeight;
+      const maxBox = getMaxCropBoxSize(item.img.width, item.img.height, targetRatio);
+
+      let desiredH = item.bounds.h * 1.06;
+      let desiredW = desiredH * targetRatio;
+      if (desiredW < item.bounds.w * 1.04) {
+        desiredW = item.bounds.w * 1.04;
+        desiredH = desiredW / targetRatio;
+      }
+
+      const calculatedZoom = maxBox.w / desiredW;
+      item.zoom = Math.min(3.5, Math.max(1.0, calculatedZoom));
+
+      const cropH = maxBox.w / item.zoom / targetRatio;
+      const rawCenterX = item.bounds.x + item.bounds.w / 2;
+      item.centerX = item.flipX ? (item.img.width - rawCenterX) : rawCenterX;
+      item.centerY = item.img.height - cropH / 2;
+
+      clampCropBox(item);
+    }
+
+    function getCurrentCropRect(item) {
+      const targetRatio = targetWidth / targetHeight;
+      const maxBox = getMaxCropBoxSize(item.img.width, item.img.height, targetRatio);
+      const safeZoom = Math.max(1.0, item.zoom);
+      const cropW = maxBox.w / safeZoom;
+      const cropH = cropW / targetRatio;
+      return {
+        x: item.centerX - cropW / 2,
+        y: item.centerY - cropH / 2,
+        w: cropW,
+        h: cropH
+      };
+    }
+
+    function clampCropBox(item) {
+      item.zoom = Math.min(3.5, Math.max(1.0, item.zoom));
+      const rect = getCurrentCropRect(item);
+
+      const minCenterX = rect.w / 2;
+      const maxCenterX = Math.max(minCenterX, item.img.width - rect.w / 2);
+      const minCenterY = rect.h / 2;
+      const maxCenterY = Math.max(minCenterY, item.img.height - rect.h / 2);
+
+      item.centerX = Math.min(maxCenterX, Math.max(minCenterX, item.centerX));
+      item.centerY = Math.min(maxCenterY, Math.max(minCenterY, item.centerY));
+    }
+
+    function moveFramesBy(sourceItem, dxImg, dyImg) {
+      const targetPool = isBatchMoveMode ? getVisibleItems() : (sourceItem ? [sourceItem] : []);
+      targetPool.forEach(item => {
+        if (item.posLocked) return;
+        item.centerX += dxImg;
+        item.centerY += dyImg;
+        clampCropBox(item);
+        drawPreview(item);
+      });
+      if (compareBackdrop.classList.contains('open')) renderCompareStage();
+      if (stitchBackdrop.classList.contains('open')) drawStitchCanvas();
+    }
+
+    function moveCardOrder(id, direction) {
+      const idx = items.findIndex(i => i.id === id);
+      if (idx === -1) return;
+      const nextIdx = idx + direction;
+      if (nextIdx < 0 || nextIdx >= items.length) return;
+
+      pushUndoSnapshot();
+      const [target] = items.splice(idx, 1);
+      items.splice(nextIdx, 0, target);
+      rebuildVisibleCards();
+      saveSessionToDB();
+    }
+
+    function copyTransformToFolderSiblings(sourceItem) {
+      const siblings = items.filter(i =>
+        i.id !== sourceItem.id &&
+        (i.folderId || 'default') === (sourceItem.folderId || 'default') &&
+        !i.posLocked
+      );
+      if (siblings.length === 0) return;
+
+      pushUndoSnapshot();
+      siblings.forEach(sib => {
+        sib.zoom = sourceItem.zoom;
+        sib.centerX = sourceItem.centerX;
+        sib.centerY = sourceItem.centerY;
+        clampCropBox(sib);
+      });
+      rebuildVisibleCards();
+      saveSessionToDB();
+    }
+
+    function selectCard(id) {
+      selectedItemId = id;
+      document.querySelectorAll('.card').forEach(c => {
+        c.classList.toggle('selected', Number(c.dataset.id) === id);
+      });
+    }
+
+    function renderCard(item) {
+      const globalIdx = items.findIndex(i => i.id === item.id);
+      const ext = formatSelect.value === 'image/webp' ? '.webp' : '.png';
+      const card = document.createElement('div');
+      card.className = `card${item.posLocked ? ' pos-locked' : ''}`;
+      card.dataset.id = item.id;
+
+      const folderOptionsHtml = folders.map(f =>
+        `<option value="${f.id}" ${(item.folderId || 'default') === f.id ? 'selected' : ''}>${f.name}</option>`
+      ).join('');
+
+      card.innerHTML = `
+        <div class="card-header">
+          <div class="card-meta">
+            <input type="checkbox" class="card-check" ${checkedCardIds.has(item.id) ? 'checked' : ''} title="다중 선택" />
+            <span class="order-tag">#${globalIdx + 1}</span>
+            <span>${item.img.width}×${item.img.height}</span>
+          </div>
+          <div class="card-header-actions">
+            <button type="button" class="btn-secondary btn-icon-xs copy-style-btn" title="이 카드의 배율·위치를 같은 폴더 내 다른 스탠딩에 적용">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+              </svg>
+            </button>
+            <button type="button" class="btn-secondary btn-icon-xs move-prev-btn" title="앞으로 이동" ${globalIdx <= 0 ? 'disabled' : ''}>
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="15 18 9 12 15 6"></polyline>
+              </svg>
+            </button>
+            <button type="button" class="btn-secondary btn-icon-xs move-next-btn" title="뒤로 이동" ${globalIdx >= items.length - 1 ? 'disabled' : ''}>
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="9 18 15 12 9 6"></polyline>
+              </svg>
+            </button>
+            <button type="button" class="btn-secondary btn-icon-xs pos-lock-btn ${item.posLocked ? 'locked-active' : ''}" title="${item.posLocked ? '위치 고정됨' : '프레임 위치 고정'}">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                ${item.posLocked
+                  ? '<rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path>'
+                  : '<rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 9.9-1"></path>'}
+              </svg>
+            </button>
+            <button type="button" class="btn-secondary btn-icon-xs flip-btn ${item.flipX ? 'active' : ''}" title="좌우 반전">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="17 1 21 5 17 9"></polyline>
+                <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
+                <polyline points="7 23 3 19 7 15"></polyline>
+                <path d="M21 13v2a4 4 0 0 1-4 4H3"></path>
+              </svg>
+            </button>
+            <button type="button" class="btn-secondary btn-icon-xs remove-btn" title="삭제">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+              </svg>
+            </button>
+          </div>
+        </div>
+        <div class="canvas-wrapper bg-${canvasBgMode}">
+          <canvas class="${item.posLocked ? 'locked-cursor' : ''}"></canvas>
+          <div class="loupe-overlay"><canvas width="96" height="96"></canvas></div>
+        </div>
+        <div class="card-body">
+          <div class="folder-assign-row">
+            <span>폴더</span>
+            <select class="card-folder-select">${folderOptionsHtml}</select>
+          </div>
+          <div class="slider-row">
+            <label>프레임</label>
+            <input type="range" class="zoom-slider" min="1.0" max="3.5" step="0.02" value="${item.zoom.toFixed(2)}" />
+            <span class="zoom-value">${Math.round(item.zoom * 100)}%</span>
+          </div>
+          <div class="filename-row">
+            <input type="text" class="filename-input" value="${item.filename}" placeholder="파일명 입력" />
+            <span class="ext-label">${ext}</span>
+          </div>
+          <div class="card-actions">
+            <button type="button" class="btn-secondary reset-btn">프레임 초기화</button>
+            <button type="button" class="btn-primary single-dl-btn">개별 저장</button>
+          </div>
+        </div>
+      `;
+
+      gridContainer.appendChild(card);
+
+      const cardCheck = card.querySelector('.card-check');
+      const canvas = card.querySelector('.canvas-wrapper > canvas');
+      const loupeOverlay = card.querySelector('.loupe-overlay');
+      const loupeCanvas = loupeOverlay.querySelector('canvas');
+      const folderSelect = card.querySelector('.card-folder-select');
+      const zoomSlider = card.querySelector('.zoom-slider');
+      const zoomValue = card.querySelector('.zoom-value');
+      const filenameInput = card.querySelector('.filename-input');
+      const copyStyleBtn = card.querySelector('.copy-style-btn');
+      const movePrevBtn = card.querySelector('.move-prev-btn');
+      const moveNextBtn = card.querySelector('.move-next-btn');
+      const posLockBtn = card.querySelector('.pos-lock-btn');
+      const flipBtn = card.querySelector('.flip-btn');
+      const removeBtn = card.querySelector('.remove-btn');
+      const resetBtn = card.querySelector('.reset-btn');
+      const singleDlBtn = card.querySelector('.single-dl-btn');
+
+      item.canvas = canvas;
+      item.zoomSlider = zoomSlider;
+      item.zoomValue = zoomValue;
+      item.filenameInput = filenameInput;
+
+      card.addEventListener('mousedown', () => selectCard(item.id));
+
+      cardCheck.addEventListener('change', (e) => {
+        if (e.target.checked) checkedCardIds.add(item.id);
+        else checkedCardIds.delete(item.id);
+        updateBulkMoveBar();
+      });
+
+      folderSelect.addEventListener('change', (e) => {
+        pushUndoSnapshot();
+        item.folderId = e.target.value;
+        renderFolderTabs();
+        rebuildVisibleCards();
+        saveSessionToDB();
+      });
+
+      copyStyleBtn.addEventListener('click', () => copyTransformToFolderSiblings(item));
+      movePrevBtn.addEventListener('click', () => moveCardOrder(item.id, -1));
+      moveNextBtn.addEventListener('click', () => moveCardOrder(item.id, 1));
+
+      posLockBtn.addEventListener('click', () => {
+        pushUndoSnapshot();
+        item.posLocked = !item.posLocked;
+        rebuildVisibleCards();
+        saveSessionToDB();
+      });
+
+      canvas.addEventListener('mousemove', (e) => {
+        if (!isLoupeEnabled) return;
+        const rect = canvas.getBoundingClientRect();
+        const cx = e.clientX - rect.left;
+        const cy = e.clientY - rect.top;
+        loupeOverlay.style.display = 'block';
+        const lCtx = loupeCanvas.getContext('2d');
+        lCtx.clearRect(0, 0, 96, 96);
+        lCtx.imageSmoothingEnabled = false;
+        const srcSize = 48;
+        lCtx.drawImage(
+          canvas,
+          Math.max(0, Math.min(canvas.width - srcSize, cx - srcSize / 2)),
+          Math.max(0, Math.min(canvas.height - srcSize, cy - srcSize / 2)),
+          srcSize,
+          srcSize,
+          0,
+          0,
+          96,
+          96
+        );
+      });
+
+      canvas.addEventListener('mouseleave', () => {
+        loupeOverlay.style.display = 'none';
+      });
+
+      const startDrag = (e) => {
+        selectCard(item.id);
+        if (item.posLocked) return;
+        draggingItem = item;
+        dragSnapshotTaken = false;
+        dragStartX = e.touches ? e.touches[0].clientX : e.clientX;
+        dragStartY = e.touches ? e.touches[0].clientY : e.clientY;
+      };
+
+      canvas.addEventListener('mousedown', startDrag);
+      canvas.addEventListener('touchstart', startDrag, { passive: false });
+
+      let wheelTimer = null;
+      canvas.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        selectCard(item.id);
+        if (!wheelTimer) pushUndoSnapshot();
+        clearTimeout(wheelTimer);
+        wheelTimer = setTimeout(() => {
+          wheelTimer = null;
+          saveSessionToDB();
+        }, 250);
+
+        const delta = e.deltaY < 0 ? 0.06 : -0.06;
+        item.zoom = Math.min(3.5, Math.max(1.0, item.zoom + delta));
+        zoomSlider.value = item.zoom.toFixed(2);
+        zoomValue.textContent = `${Math.round(item.zoom * 100)}%`;
+        clampCropBox(item);
+        drawPreview(item);
+        if (compareBackdrop.classList.contains('open')) renderCompareStage();
+        if (stitchBackdrop.classList.contains('open')) drawStitchCanvas();
+      }, { passive: false });
+
+      let sliderSnapshotTaken = false;
+      zoomSlider.addEventListener('pointerdown', () => {
+        if (!sliderSnapshotTaken) {
+          pushUndoSnapshot();
+          sliderSnapshotTaken = true;
+        }
+      });
+      zoomSlider.addEventListener('input', (e) => {
+        item.zoom = Math.max(1.0, parseFloat(e.target.value));
+        zoomValue.textContent = `${Math.round(item.zoom * 100)}%`;
+        clampCropBox(item);
+        drawPreview(item);
+        if (compareBackdrop.classList.contains('open')) renderCompareStage();
+        if (stitchBackdrop.classList.contains('open')) drawStitchCanvas();
+      });
+      zoomSlider.addEventListener('change', () => {
+        sliderSnapshotTaken = false;
+        saveSessionToDB();
+      });
+
+      let nameTimer = null;
+      filenameInput.addEventListener('input', (e) => {
+        if (!nameTimer) pushUndoSnapshot();
+        clearTimeout(nameTimer);
+        nameTimer = setTimeout(() => {
+          nameTimer = null;
+          saveSessionToDB();
+        }, 350);
+        item.filename = e.target.value;
+      });
+
+      flipBtn.addEventListener('click', () => {
+        pushUndoSnapshot();
+        item.flipX = !item.flipX;
+        item.centerX = item.img.width - item.centerX;
+        flipBtn.classList.toggle('active', item.flipX);
+        clampCropBox(item);
+        drawPreview(item);
+        if (compareBackdrop.classList.contains('open')) renderCompareStage();
+        if (stitchBackdrop.classList.contains('open')) drawStitchCanvas();
+        saveSessionToDB();
+      });
+
+      resetBtn.addEventListener('click', () => {
+        pushUndoSnapshot();
+        item.flipX = false;
+        flipBtn.classList.remove('active');
+        resetFrameToBottomEdge(item);
+        zoomSlider.value = item.zoom.toFixed(2);
+        zoomValue.textContent = `${Math.round(item.zoom * 100)}%`;
+        drawPreview(item);
+        if (compareBackdrop.classList.contains('open')) renderCompareStage();
+        if (stitchBackdrop.classList.contains('open')) drawStitchCanvas();
+        saveSessionToDB();
+      });
+
+      singleDlBtn.addEventListener('click', async () => {
+        const mime = formatSelect.value;
+        const fileExt = mime === 'image/webp' ? 'webp' : 'png';
+        const blob = await generateCroppedBlob(item, mime, outputQuality);
+        triggerDownload(blob, `${item.filename.trim() || 'standing'}.${fileExt}`);
+      });
+
+      removeBtn.addEventListener('click', () => {
+        pushUndoSnapshot();
+        items = items.filter(i => i.id !== item.id);
+        checkedCardIds.delete(item.id);
+        syncStitchOrderList();
+        if (selectedItemId === item.id) selectedItemId = items[0]?.id || null;
+        renderFolderTabs();
+        rebuildVisibleCards();
+        updateDownloadButton();
+        saveSessionToDB();
+      });
+
+      drawPreview(item);
+    }
+
+    const handleGlobalMove = (e) => {
+      if (!draggingItem) return;
+      if (e.cancelable) e.preventDefault();
+
+      if (!dragSnapshotTaken) {
+        pushUndoSnapshot();
+        dragSnapshotTaken = true;
+      }
+
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      const dx = clientX - dragStartX;
+      const dy = clientY - dragStartY;
+      dragStartX = clientX;
+      dragStartY = clientY;
+
+      const scale = draggingItem.canvas.width / draggingItem.img.width;
+      moveFramesBy(draggingItem, dx / scale, dy / scale);
+    };
+
+    const handleGlobalUp = () => {
+      if (draggingItem && dragSnapshotTaken) {
+        saveSessionToDB();
+      }
+      draggingItem = null;
+      dragSnapshotTaken = false;
+    };
+
+    window.addEventListener('mousemove', handleGlobalMove);
+    window.addEventListener('mouseup', handleGlobalUp);
+    window.addEventListener('touchmove', handleGlobalMove, { passive: false });
+    window.addEventListener('touchend', handleGlobalUp);
+
+    let keyTimer = null;
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        compareBackdrop.classList.remove('open');
+        stitchBackdrop.classList.remove('open');
+        return;
+      }
+
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !e.shiftKey) {
+        const tag = document.activeElement?.tagName;
+        if (tag !== 'INPUT' && tag !== 'TEXTAREA') {
+          e.preventDefault();
+          applyUndo();
+          return;
+        }
+      }
+
+      if (items.length === 0) return;
+      const tag = document.activeElement?.tagName;
+      if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+
+      const step = e.shiftKey ? 10 : 2;
+      let dx = 0;
+      let dy = 0;
+
+      if (e.key === 'ArrowLeft') dx = -step;
+      if (e.key === 'ArrowRight') dx = step;
+      if (e.key === 'ArrowUp') dy = -step;
+      if (e.key === 'ArrowDown') dy = step;
+
+      if (dx !== 0 || dy !== 0) {
+        e.preventDefault();
+        const activeItem = items.find(i => i.id === selectedItemId) || getVisibleItems()[0];
+        if (!isBatchMoveMode && activeItem?.posLocked) return;
+
+        if (!keyTimer) pushUndoSnapshot();
+        clearTimeout(keyTimer);
+        keyTimer = setTimeout(() => {
+          keyTimer = null;
+          saveSessionToDB();
+        }, 250);
+        moveFramesBy(activeItem, dx, dy);
+      }
+    });
+
+    function drawPreview(item) {
+      const canvas = item.canvas;
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+
+      const maxW = 290;
+      const maxH = 340;
+      const ratio = Math.min(maxW / item.img.width, maxH / item.img.height);
+
+      canvas.width = Math.round(item.img.width * ratio);
+      canvas.height = Math.round(item.img.height * ratio);
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      ctx.save();
+      if (item.flipX) {
+        ctx.translate(canvas.width, 0);
+        ctx.scale(-1, 1);
+      }
+      ctx.drawImage(item.img, 0, 0, canvas.width, canvas.height);
+      ctx.restore();
+
+      const rect = getCurrentCropRect(item);
+      const sx = Math.max(0, rect.x * ratio);
+      const sy = Math.max(0, rect.y * ratio);
+      const sw = Math.min(canvas.width - sx, rect.w * ratio);
+      const sh = Math.min(canvas.height - sy, rect.h * ratio);
+
+      ctx.save();
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.6)';
+      ctx.beginPath();
+      ctx.rect(0, 0, canvas.width, canvas.height);
+      ctx.rect(sx, sy, sw, sh);
+      ctx.fill('evenodd');
+      ctx.restore();
+
+      ctx.strokeStyle = item.posLocked ? '#fcc419' : '#5c7cfa';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(sx + 1, sy + 1, Math.max(0, sw - 2), Math.max(0, sh - 2));
+
+      if (showGuides) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.42)';
+        ctx.setLineDash([4, 4]);
+        ctx.lineWidth = 1;
+
+        ctx.beginPath();
+        ctx.moveTo(sx + sw / 2, sy);
+        ctx.lineTo(sx + sw / 2, sy + sh);
+        ctx.stroke();
+
+        [0.08, 0.35, 0.96].forEach(pct => {
+          const gy = sy + sh * pct;
+          ctx.beginPath();
+          ctx.moveTo(sx, gy);
+          ctx.lineTo(sx + sw, gy);
+          ctx.stroke();
+        });
+        ctx.restore();
+      }
+    }
+
+    function drawCroppedItemToContext(item, ctx, destX, destY, destCanvasW, destCanvasH) {
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+
+      const rect = getCurrentCropRect(item);
+      const uniformScale = destCanvasW / rect.w;
+
+      const drawX = destX - rect.x * uniformScale;
+      const drawY = destY - rect.y * uniformScale;
+      const drawW = item.img.width * uniformScale;
+      const drawH = item.img.height * uniformScale;
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(destX, destY, destCanvasW, destCanvasH);
+      ctx.clip();
+
+      if (item.flipX) {
+        ctx.translate(drawX + drawW, drawY);
+        ctx.scale(-1, 1);
+        ctx.drawImage(item.img, 0, 0, drawW, drawH);
+      } else {
+        ctx.drawImage(item.img, drawX, drawY, drawW, drawH);
+      }
+      ctx.restore();
+    }
+
+    function getFolderRepresentativeEntries() {
+      const entries = [];
+      folders.forEach(folder => {
+        const group = items.filter(i => (i.folderId || 'default') === folder.id);
+        if (group.length === 0) return;
+
+        let rep = group.find(i => i.id === folderRepresentativeMap[folder.id]);
+        if (!rep) {
+          rep = group[0];
+          folderRepresentativeMap[folder.id] = rep.id;
+        }
+        entries.push({ folder, group, rep });
+      });
+      return entries;
+    }
+
+    function renderCompareStage() {
+      compareStage.innerHTML = '';
+      const entries = getFolderRepresentativeEntries();
+      if (entries.length === 0) {
+        compareStage.innerHTML = '<p style="color: var(--text-sub); margin: auto;">비교할 스탠딩 이미지가 없습니다.</p>';
+        return;
+      }
+
+      const stageH = 340;
+      const targetRatio = targetWidth / targetHeight;
+      const stageW = Math.max(70, Math.round(stageH * targetRatio));
+
+      entries.forEach(({ folder, group, rep }) => {
+        const slot = document.createElement('div');
+        slot.className = 'compare-slot';
+
+        const cCanvas = document.createElement('canvas');
+        cCanvas.width = stageW;
+        cCanvas.height = stageH;
+        const ctx = cCanvas.getContext('2d');
+        drawCroppedItemToContext(rep, ctx, 0, 0, stageW, stageH);
+
+        const title = document.createElement('div');
+        title.className = 'compare-slot-title';
+        title.textContent = `${folder.name} (${group.length}장 중 1개)`;
+
+        const repSelect = document.createElement('select');
+        group.forEach((gItem, gIdx) => {
+          const opt = document.createElement('option');
+          opt.value = String(gItem.id);
+          opt.textContent = `대표: #${gIdx + 1} ${gItem.filename || gItem.originalName}`;
+          if (gItem.id === rep.id) opt.selected = true;
+          repSelect.appendChild(opt);
+        });
+
+        repSelect.addEventListener('change', (e) => {
+          folderRepresentativeMap[folder.id] = Number(e.target.value);
+          renderCompareStage();
+          saveSessionToDB();
+        });
+
+        const ctrl = document.createElement('div');
+        ctrl.className = 'compare-slot-control';
+
+        const slider = document.createElement('input');
+        slider.type = 'range';
+        slider.min = '1.0';
+        slider.max = '3.5';
+        slider.step = '0.02';
+        slider.value = rep.zoom.toFixed(2);
+
+        const pctLabel = document.createElement('span');
+        pctLabel.textContent = `${Math.round(rep.zoom * 100)}%`;
+
+        slider.addEventListener('input', (e) => {
+          rep.zoom = Math.max(1.0, parseFloat(e.target.value));
+          pctLabel.textContent = `${Math.round(rep.zoom * 100)}%`;
+          clampCropBox(rep);
+          drawPreview(rep);
+          if (rep.zoomSlider) rep.zoomSlider.value = rep.zoom.toFixed(2);
+          if (rep.zoomValue) rep.zoomValue.textContent = `${Math.round(rep.zoom * 100)}%`;
+          renderCompareStage();
+          if (stitchBackdrop.classList.contains('open')) drawStitchCanvas();
+          saveSessionToDB();
+        });
+
+        ctrl.appendChild(slider);
+        ctrl.appendChild(pctLabel);
+        slot.appendChild(cCanvas);
+        slot.appendChild(title);
+        slot.appendChild(repSelect);
+        slot.appendChild(ctrl);
+        compareStage.appendChild(slot);
+      });
+    }
+
+    openCompareBtn.addEventListener('click', () => {
+      renderCompareStage();
+      compareBackdrop.classList.add('open');
+    });
+
+    closeCompareBtn.addEventListener('click', () => {
+      compareBackdrop.classList.remove('open');
+    });
+
+    compareBackdrop.addEventListener('click', (e) => {
+      if (e.target === compareBackdrop) {
+        compareBackdrop.classList.remove('open');
+      }
+    });
+
+    // 스탠딩 붙이기: 가로 일렬 / 세로 일렬 / 격자(위 2개, 아래 2개 등) 지원
+    function updateStitchLayoutControlsUI() {
+      const layout = stitchLayoutSelect.value;
+      const isGrid = layout === 'grid';
+      const isVertical = layout === 'vertical';
+
+      stitchColsGroup.style.display = isGrid ? 'inline-flex' : 'none';
+      stitchGapYGroup.style.display = isGrid ? 'inline-flex' : 'none';
+
+      if (isVertical) {
+        stitchGapXLabel.textContent = '세로 간격(px)';
+        stitchOrderLabel.textContent = '합본 대상 및 위→아래 배치 순서 (체크 후 위/아래 버튼으로 순서 변경)';
+      } else if (isGrid) {
+        const cols = Math.max(1, parseInt(stitchColsInput.value, 10) || 2);
+        stitchGapXLabel.textContent = '가로 간격(px)';
+        stitchOrderLabel.textContent = `합본 대상 및 격자(${cols}열) 배치 순서 — 좌→우 채운 뒤 다음 줄로 이동 (예: ${cols}개씩 위/아래 배치)`;
+      } else {
+        stitchGapXLabel.textContent = '간격(px)';
+        stitchOrderLabel.textContent = '합본 대상 및 좌→우 배치 순서 (체크 후 좌/우 버튼으로 순서 변경)';
+      }
+    }
+
+    function renderStitchModal() {
+      syncStitchOrderList();
+      updateStitchLayoutControlsUI();
+      stitchSelectorList.innerHTML = '';
+
+      if (stitchOrderList.length === 0) {
+        stitchSelectorList.innerHTML = '<span style="font-size:0.8rem; color:var(--text-sub);">이어 붙일 스탠딩이 없습니다.</span>';
+        drawStitchCanvas();
+        return;
+      }
+
+      const layout = stitchLayoutSelect.value;
+      const prevSymbol = layout === 'vertical' ? '▲' : '◀';
+      const nextSymbol = layout === 'vertical' ? '▼' : '▶';
+      const prevTitle = layout === 'vertical' ? '위로 이동' : '앞으로 이동';
+      const nextTitle = layout === 'vertical' ? '아래로 이동' : '뒤로 이동';
+
+      const itemById = new Map(items.map(i => [i.id, i]));
+
+      stitchOrderList.forEach((entry, orderIdx) => {
+        const item = itemById.get(entry.id);
+        if (!item) return;
+
+        const chip = document.createElement('div');
+        chip.className = `stitch-chip${entry.enabled ? ' checked' : ''}`;
+
+        const label = document.createElement('label');
+        const cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.checked = entry.enabled;
+        cb.addEventListener('change', () => {
+          entry.enabled = cb.checked;
+          chip.classList.toggle('checked', entry.enabled);
+          drawStitchCanvas();
+          saveSessionToDB();
+        });
+
+        const text = document.createElement('span');
+        text.textContent = `#${orderIdx + 1} ${item.filename || item.originalName}`;
+        label.appendChild(cb);
+        label.appendChild(text);
+
+        const prevBtn = document.createElement('button');
+        prevBtn.type = 'button';
+        prevBtn.className = 'btn-secondary btn-icon-xs';
+        prevBtn.textContent = prevSymbol;
+        prevBtn.disabled = orderIdx === 0;
+        prevBtn.title = prevTitle;
+        prevBtn.addEventListener('click', () => {
+          const [moved] = stitchOrderList.splice(orderIdx, 1);
+          stitchOrderList.splice(orderIdx - 1, 0, moved);
+          renderStitchModal();
+          saveSessionToDB();
+        });
+
+        const nextBtn = document.createElement('button');
+        nextBtn.type = 'button';
+        nextBtn.className = 'btn-secondary btn-icon-xs';
+        nextBtn.textContent = nextSymbol;
+        nextBtn.disabled = orderIdx === stitchOrderList.length - 1;
+        nextBtn.title = nextTitle;
+        nextBtn.addEventListener('click', () => {
+          const [moved] = stitchOrderList.splice(orderIdx, 1);
+          stitchOrderList.splice(orderIdx + 1, 0, moved);
+          renderStitchModal();
+          saveSessionToDB();
+        });
+
+        chip.appendChild(label);
+        chip.appendChild(prevBtn);
+        chip.appendChild(nextBtn);
+        stitchSelectorList.appendChild(chip);
+      });
+
+      drawStitchCanvas();
+    }
+
+    function buildStitchedCanvas() {
+      syncStitchOrderList();
+      const itemById = new Map(items.map(i => [i.id, i]));
+      const selectedList = stitchOrderList
+        .filter(e => e.enabled)
+        .map(e => itemById.get(e.id))
+        .filter(Boolean);
+
+      const layout = stitchLayoutSelect.value;
+      const bgMode = stitchBgSelect.value;
+
+      if (selectedList.length === 0) {
+        stitchCanvas.width = 400;
+        stitchCanvas.height = 180;
+        const ctx = stitchCanvas.getContext('2d');
+        ctx.clearRect(0, 0, 400, 180);
+        return;
+      }
+
+      let cols = 1;
+      let rows = 1;
+      let gapX = 0;
+      let gapY = 0;
+
+      if (layout === 'horizontal') {
+        cols = selectedList.length;
+        rows = 1;
+        const rawGap = parseInt(stitchGapInput.value, 10);
+        gapX = isNaN(rawGap) ? 0 : Math.max(-targetWidth + 20, Math.min(500, rawGap));
+        gapY = 0;
+      } else if (layout === 'vertical') {
+        cols = 1;
+        rows = selectedList.length;
+        const rawGap = parseInt(stitchGapInput.value, 10);
+        gapX = 0;
+        gapY = isNaN(rawGap) ? 0 : Math.max(-targetHeight + 20, Math.min(500, rawGap));
+      } else {
+        const rawCols = parseInt(stitchColsInput.value, 10);
+        cols = Math.max(1, Math.min(selectedList.length, isNaN(rawCols) ? 2 : rawCols));
+        rows = Math.ceil(selectedList.length / cols);
+
+        const rawGapX = parseInt(stitchGapInput.value, 10);
+        const rawGapY = parseInt(stitchGapYInput.value, 10);
+        gapX = isNaN(rawGapX) ? 0 : Math.max(-targetWidth + 20, Math.min(500, rawGapX));
+        gapY = isNaN(rawGapY) ? 0 : Math.max(-targetHeight + 20, Math.min(500, rawGapY));
+      }
+
+      const stepX = targetWidth + gapX;
+      const stepY = targetHeight + gapY;
+      const totalW = Math.max(targetWidth, targetWidth + stepX * (cols - 1));
+      const totalH = Math.max(targetHeight, targetHeight + stepY * (rows - 1));
+
+      stitchCanvas.width = totalW;
+      stitchCanvas.height = totalH;
+      const ctx = stitchCanvas.getContext('2d');
+      ctx.clearRect(0, 0, totalW, totalH);
+
+      if (bgMode === 'white') {
+        ctx.save();
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, totalW, totalH);
+        ctx.restore();
+      }
+
+      selectedList.forEach((item, index) => {
+        let colIdx = 0;
+        let rowIdx = 0;
+
+        if (layout === 'horizontal') {
+          colIdx = index;
+          rowIdx = 0;
+        } else if (layout === 'vertical') {
+          colIdx = 0;
+          rowIdx = index;
+        } else {
+          colIdx = index % cols;
+          rowIdx = Math.floor(index / cols);
+        }
+
+        const xOffset = colIdx * stepX;
+        const yOffset = rowIdx * stepY;
+        drawCroppedItemToContext(item, ctx, xOffset, yOffset, targetWidth, targetHeight);
+      });
+    }
+
+    function drawStitchCanvas() {
+      stitchPreviewBox.classList.remove('bg-checker', 'bg-white');
+      stitchPreviewBox.classList.add(stitchBgSelect.value === 'white' ? 'bg-white' : 'bg-checker');
+      buildStitchedCanvas();
+    }
+
+    openStitchBtn.addEventListener('click', () => {
+      syncStitchOrderList();
+      renderStitchModal();
+      stitchBackdrop.classList.add('open');
+    });
+
+    closeStitchBtn.addEventListener('click', () => {
+      stitchBackdrop.classList.remove('open');
+    });
+
+    stitchBackdrop.addEventListener('click', (e) => {
+      if (e.target === stitchBackdrop) {
+        stitchBackdrop.classList.remove('open');
+      }
+    });
+
+    stitchBgSelect.addEventListener('change', drawStitchCanvas);
+    stitchGapInput.addEventListener('input', drawStitchCanvas);
+
+    downloadStitchedBtn.addEventListener('click', () => {
+      const enabledCount = stitchOrderList.filter(e => e.enabled).length;
+      if (enabledCount === 0) return;
+      buildStitchedCanvas();
+      const mime = formatSelect.value;
+      const ext = mime === 'image/webp' ? 'webp' : 'png';
+      const bgTag = stitchBgSelect.value === 'white' ? 'white' : 'transparent';
+
+      stitchCanvas.toBlob((blob) => {
+        if (blob) {
+          triggerDownload(blob, `standing_stitched_${bgTag}.${ext}`);
+        }
+      }, mime, outputQuality);
+    });
+
+    function generateCroppedBlob(item, mimeType = 'image/png', quality = 0.9) {
+      return new Promise((resolve) => {
+        const outCanvas = document.createElement('canvas');
+        outCanvas.width = targetWidth;
+        outCanvas.height = targetHeight;
+        const ctx = outCanvas.getContext('2d');
+        drawCroppedItemToContext(item, ctx, 0, 0, targetWidth, targetHeight);
+
+        outCanvas.toBlob((blob) => {
+          resolve(blob);
+        }, mimeType, quality);
+      });
+    }
+
+    function triggerDownload(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function updateDownloadButton() {
+      downloadAllText.textContent = `전체 저장 (${items.length})`;
+      downloadAllBtn.disabled = items.length === 0;
+    }
+
+    clearAllBtn.addEventListener('click', () => {
+      if (items.length === 0) return;
+      pushUndoSnapshot();
+      items = [];
+      checkedCardIds.clear();
+      stitchOrderList = [];
+      selectedItemId = null;
+      gridContainer.innerHTML = '';
+      renderFolderTabs();
+      if (compareBackdrop.classList.contains('open')) renderCompareStage();
+      if (stitchBackdrop.classList.contains('open')) renderStitchModal();
+      updateDownloadButton();
+      saveSessionToDB();
+    });
+
+    downloadAllBtn.addEventListener('click', async () => {
+      if (items.length === 0) return;
+
+      downloadAllBtn.disabled = true;
+      downloadAllText.textContent = '처리 중...';
+
+      const mime = formatSelect.value;
+      const ext = mime === 'image/webp' ? 'webp' : 'png';
+      const useFolderHierarchy = zipStructureSelect.value === 'folders';
+      const usedNames = new Map();
+
+      const getUniqueName = (rawName, index, folderPrefix = '') => {
+        let base = rawName.trim() || `standing_${index + 1}`;
+        const key = `${folderPrefix}${base}`;
+        if (usedNames.has(key)) {
+          const count = usedNames.get(key) + 1;
+          usedNames.set(key, count);
+          return `${folderPrefix}${base}_${count}.${ext}`;
+        }
+        usedNames.set(key, 1);
+        return `${folderPrefix}${base}.${ext}`;
+      };
+
+      if (typeof JSZip !== 'undefined') {
+        const zip = new JSZip();
+        for (let i = 0; i < items.length; i++) {
+          const blob = await generateCroppedBlob(items[i], mime, outputQuality);
+          if (useFolderHierarchy) {
+            const folderObj = folders.find(f => f.id === (items[i].folderId || 'default'));
+            const safeFolder = (folderObj?.name || '기본 폴더').replace(/[\\/:*?"<>|]/g, '_');
+            zip.file(getUniqueName(items[i].filename, i, `${safeFolder}/`), blob);
+          } else {
+            zip.file(getUniqueName(items[i].filename, i, ''), blob);
+          }
+        }
+        const content = await zip.generateAsync({ type: 'blob' });
+        triggerDownload(content, `standings_${targetWidth}x${targetHeight}.zip`);
+      } else {
+        for (let i = 0; i < items.length; i++) {
+          const blob = await generateCroppedBlob(items[i], mime, outputQuality);
+          triggerDownload(blob, getUniqueName(items[i].filename, i, ''));
+          await new Promise(r => setTimeout(r, 150));
+        }
+      }
+
+      updateDownloadButton();
+    });
+
+    async function restoreSession() {
+      isRestoring = true;
+      try {
+        const rawMeta = localStorage.getItem(STORAGE_META_KEY);
+        if (rawMeta) {
+          const m = JSON.parse(rawMeta);
+          if (m.theme) applyThemeUI(m.theme);
+          if (Array.isArray(m.folders) && m.folders.length > 0) folders = m.folders;
+          if (m.activeFolderId) activeFolderId = m.activeFolderId;
+          if (m.folderRepresentativeMap && typeof m.folderRepresentativeMap === 'object') {
+            folderRepresentativeMap = m.folderRepresentativeMap;
+          }
+          if (Array.isArray(m.stitchOrderList)) {
+            stitchOrderList = m.stitchOrderList;
+          }
+          if (m.targetWidth) targetWidth = m.targetWidth;
+          if (m.targetHeight) targetHeight = m.targetHeight;
+          if (typeof m.isRatioLocked === 'boolean') isRatioLocked = m.isRatioLocked;
+          if (typeof m.lockedRatio === 'number') lockedRatio = m.lockedRatio;
+          if (typeof m.outputQuality === 'number') {
+            outputQuality = m.outputQuality;
+            const pct = Math.round(outputQuality * 100);
+            qualityRange.value = String(pct);
+            qualityLabel.textContent = `${pct}%`;
+          }
+          if (typeof m.isBatchMoveMode === 'boolean') isBatchMoveMode = m.isBatchMoveMode;
+          if (m.canvasBgMode && BG_MODES.includes(m.canvasBgMode)) canvasBgMode = m.canvasBgMode;
+          if (typeof m.showGuides === 'boolean') showGuides = m.showGuides;
+          if (typeof m.isLoupeEnabled === 'boolean') isLoupeEnabled = m.isLoupeEnabled;
+          if (m.format) formatSelect.value = m.format;
+          if (m.preset) presetSelect.value = m.preset;
+          if (m.zipStructure) zipStructureSelect.value = m.zipStructure;
+          if (typeof m.batchPrefix === 'string') batchPrefixInput.value = m.batchPrefix;
+          if (typeof m.batchBase === 'string') batchBaseInput.value = m.batchBase;
+          if (m.batchStartNum) batchStartNumInput.value = m.batchStartNum;
+          if (typeof m.batchSuffix === 'string') batchSuffixInput.value = m.batchSuffix;
+        }
+
+        targetWidthInput.value = targetWidth;
+        targetHeightInput.value = targetHeight;
+        lockRatioBtn.classList.toggle('active', isRatioLocked);
+        iconLocked.style.display = isRatioLocked ? 'block' : 'none';
+        iconUnlocked.style.display = isRatioLocked ? 'none' : 'block';
+        updateMoveModeUI();
+        applyCanvasBgMode(canvasBgMode);
+        toggleGuidesBtn.classList.toggle('active', showGuides);
+        toggleLoupeBtn.classList.toggle('active', isLoupeEnabled);
+        updateRatioBadge();
+        updateSizeSpecBadge();
+
+        const db = await openDB();
+        const saved = await new Promise((resolve) => {
+          const tx = db.transaction(DB_STORE, 'readonly');
+          const req = tx.objectStore(DB_STORE).get(DB_KEY);
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => resolve(null);
+        });
+
+        if (saved && Array.isArray(saved.items) && saved.items.length > 0) {
+          for (const sItem of saved.items) {
+            await new Promise((resolve) => {
+              const img = new Image();
+              img.onload = () => {
+                const bounds = sItem.bounds || getOpaqueBounds(img);
+                const item = {
+                  id: sItem.id,
+                  folderId: sItem.folderId || 'default',
+                  img,
+                  dataUrl: sItem.dataUrl,
+                  originalName: sItem.originalName,
+                  filename: sItem.filename,
+                  centerX: sItem.centerX,
+                  centerY: sItem.centerY,
+                  zoom: Math.max(1.0, sItem.zoom),
+                  flipX: Boolean(sItem.flipX),
+                  posLocked: Boolean(sItem.posLocked),
+                  bounds
+                };
+                clampCropBox(item);
+                items.push(item);
+                resolve();
+              };
+              img.onerror = () => resolve();
+              img.src = sItem.dataUrl;
+            });
+          }
+          syncStitchOrderList();
+          renderFolderTabs();
+          rebuildVisibleCards();
+          if (items.length > 0) {
+            selectCard(items[0].id);
+          }
+        } else {
+          renderFolderTabs();
+        }
+      } catch (err) {
+        renderFolderTabs();
+      } finally {
+        isRestoring = false;
+        updateDownloadButton();
+        updateUndoButton();
+      }
+    }
+
+    [batchPrefixInput, batchBaseInput, batchStartNumInput, batchSuffixInput].forEach(el => {
+      el.addEventListener('input', () => saveSessionToDB());
+    });
+
+    restoreSession();
+  </script>
+</body>
+</html>
