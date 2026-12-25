@@ -4,6 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>스탠딩 재단기</title>
+  <meta name="description" content="코코포리아·TRPG 스탠딩 이미지를 브라우저에서 바로 일괄 재단, 크기 비교, 이어 붙이기 할 수 있는 단일 파일 웹 도구입니다." />
+  <meta property="og:title" content="스탠딩 재단기" />
+  <meta property="og:description" content="TRPG 스탠딩 이미지 일괄 재단, 폴더별 해상도 관리, 나란히 크기 비교 및 이어 붙이기 도구" />
+  <meta property="og:type" content="website" />
+  <meta name="theme-color" content="#121318" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
   <style>
     :root {
@@ -68,10 +73,7 @@
       transition: background-color 0.2s ease, color 0.2s ease;
     }
 
-    svg {
-      display: block;
-      flex-shrink: 0;
-    }
+    svg { display: block; flex-shrink: 0; }
 
     header {
       background-color: var(--surface-color);
@@ -86,7 +88,6 @@
       box-shadow: var(--shadow-sm);
     }
 
-    /* 1행: 좌측 타이틀 + 중앙 규격/저장 + 우측 구석 테마 토글 */
     .header-row-1 {
       display: flex;
       align-items: center;
@@ -131,6 +132,16 @@
     .control-group label {
       font-size: 0.78rem;
       color: var(--text-sub);
+      white-space: nowrap;
+    }
+
+    .scope-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: var(--badge-bg);
+      color: var(--badge-text);
       white-space: nowrap;
     }
 
@@ -209,73 +220,19 @@
       white-space: nowrap;
     }
 
-    .btn-sm {
-      height: 28px;
-      padding: 0 9px;
-      font-size: 0.77rem;
-      border-radius: 6px;
-    }
+    .btn-sm { height: 28px; padding: 0 9px; font-size: 0.77rem; border-radius: 6px; }
+    .btn-primary { background-color: var(--primary-color); color: #ffffff; }
+    .btn-primary:hover:not(:disabled) { background-color: var(--primary-hover); }
+    .btn-primary:disabled, .btn-secondary:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-secondary { background-color: var(--surface-sub); color: var(--text-main); border: 1px solid var(--border-color); }
+    .btn-secondary:hover:not(:disabled) { background-color: var(--surface-hover); }
+    .btn-secondary.active { border-color: var(--primary-color); background-color: var(--badge-bg); color: var(--badge-text); }
+    .btn-secondary.locked-active { border-color: var(--warn-color); background-color: var(--warn-bg); color: var(--warn-color); }
+    .btn-icon { padding: 0; width: 34px; height: 34px; }
+    .btn-icon-xs { padding: 0; width: 24px; height: 24px; border-radius: 5px; }
+    .btn-danger { background-color: var(--danger-bg); color: var(--danger-color); }
+    .btn-danger:hover:not(:disabled) { filter: brightness(0.95); }
 
-    .btn-primary {
-      background-color: var(--primary-color);
-      color: #ffffff;
-    }
-
-    .btn-primary:hover:not(:disabled) {
-      background-color: var(--primary-hover);
-    }
-
-    .btn-primary:disabled,
-    .btn-secondary:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
-
-    .btn-secondary {
-      background-color: var(--surface-sub);
-      color: var(--text-main);
-      border: 1px solid var(--border-color);
-    }
-
-    .btn-secondary:hover:not(:disabled) {
-      background-color: var(--surface-hover);
-    }
-
-    .btn-secondary.active {
-      border-color: var(--primary-color);
-      background-color: var(--badge-bg);
-      color: var(--badge-text);
-    }
-
-    .btn-secondary.locked-active {
-      border-color: var(--warn-color);
-      background-color: var(--warn-bg);
-      color: var(--warn-color);
-    }
-
-    .btn-icon {
-      padding: 0;
-      width: 34px;
-      height: 34px;
-    }
-
-    .btn-icon-xs {
-      padding: 0;
-      width: 24px;
-      height: 24px;
-      border-radius: 5px;
-    }
-
-    .btn-danger {
-      background-color: var(--danger-bg);
-      color: var(--danger-color);
-    }
-
-    .btn-danger:hover:not(:disabled) {
-      filter: brightness(0.95);
-    }
-
-    /* 2행: 일괄 파일명 & 편집/보기 도구 */
     .header-row-2 {
       display: flex;
       flex-wrap: wrap;
@@ -286,32 +243,11 @@
       border-top: 1px solid var(--border-color);
     }
 
-    .toolbar-cluster {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px;
-    }
+    .toolbar-cluster { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .cluster-label { font-size: 0.78rem; font-weight: 700; color: var(--text-sub); margin-right: 2px; }
+    .batch-rename-box input[type="text"] { width: 96px; height: 30px; }
+    .batch-rename-box input[type="number"] { width: 54px; height: 30px; text-align: center; }
 
-    .cluster-label {
-      font-size: 0.78rem;
-      font-weight: 700;
-      color: var(--text-sub);
-      margin-right: 2px;
-    }
-
-    .batch-rename-box input[type="text"] {
-      width: 96px;
-      height: 30px;
-    }
-
-    .batch-rename-box input[type="number"] {
-      width: 54px;
-      height: 30px;
-      text-align: center;
-    }
-
-    /* 3행: 폴더 탭 & 폴더 관리 & 다중 선택 일괄 이동 */
     .header-row-3 {
       display: flex;
       flex-wrap: wrap;
@@ -322,12 +258,7 @@
       border-top: 1px solid var(--border-color);
     }
 
-    .folder-tabs {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px;
-    }
+    .folder-tabs { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 
     .folder-tab {
       background: var(--surface-sub);
@@ -341,23 +272,21 @@
       cursor: pointer;
     }
 
+    .folder-tab .tab-dim {
+      font-size: 0.7rem;
+      opacity: 0.78;
+      margin-left: 4px;
+      font-weight: 500;
+    }
+
     .folder-tab.active {
       background: var(--badge-bg);
       color: var(--badge-text);
       border-color: var(--primary-color);
     }
 
-    .folder-actions-right {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .folder-actions-right input[type="text"] {
-      width: 130px;
-      height: 30px;
-    }
+    .folder-actions-right { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .folder-actions-right input[type="text"] { width: 130px; height: 30px; }
 
     .bulk-move-bar {
       display: none;
@@ -370,29 +299,11 @@
       height: 30px;
     }
 
-    .bulk-move-bar.visible {
-      display: inline-flex;
-    }
+    .bulk-move-bar.visible { display: inline-flex; }
+    .bulk-move-bar span { font-size: 0.76rem; font-weight: 700; color: var(--badge-text); }
+    .bulk-move-bar select { height: 22px; font-size: 0.75rem; padding: 0 6px; }
 
-    .bulk-move-bar span {
-      font-size: 0.76rem;
-      font-weight: 700;
-      color: var(--badge-text);
-    }
-
-    .bulk-move-bar select {
-      height: 22px;
-      font-size: 0.75rem;
-      padding: 0 6px;
-    }
-
-    main {
-      flex: 1;
-      padding: 20px 24px;
-      max-width: 1640px;
-      width: 100%;
-      margin: 0 auto;
-    }
+    main { flex: 1; padding: 20px 24px; max-width: 1640px; width: 100%; margin: 0 auto; }
 
     .drop-zone {
       border: 2px dashed var(--border-color);
@@ -409,30 +320,12 @@
       gap: 5px;
     }
 
-    .drop-zone.drag-over {
-      border-color: var(--primary-color);
-      background-color: var(--badge-bg);
-    }
+    .drop-zone.drag-over { border-color: var(--primary-color); background-color: var(--badge-bg); }
+    .drop-zone-icon { color: var(--primary-color); }
+    .drop-zone p { font-size: 0.92rem; font-weight: 600; }
+    .drop-zone span { font-size: 0.78rem; color: var(--text-sub); }
 
-    .drop-zone-icon {
-      color: var(--primary-color);
-    }
-
-    .drop-zone p {
-      font-size: 0.92rem;
-      font-weight: 600;
-    }
-
-    .drop-zone span {
-      font-size: 0.78rem;
-      color: var(--text-sub);
-    }
-
-    .grid-container {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
-      gap: 20px;
-    }
+    .grid-container { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 20px; }
 
     .card {
       background-color: var(--surface-color);
@@ -445,13 +338,8 @@
       transition: border-color 0.15s ease;
     }
 
-    .card.selected {
-      border-color: var(--primary-color);
-    }
-
-    .card.pos-locked {
-      border-color: rgba(252, 196, 25, 0.55);
-    }
+    .card.selected { border-color: var(--primary-color); }
+    .card.pos-locked { border-color: rgba(252, 196, 25, 0.55); }
 
     .card-header {
       padding: 7px 10px;
@@ -464,37 +352,10 @@
       color: var(--text-sub);
     }
 
-    .card-meta {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    .card-check {
-      width: 14px;
-      height: 14px;
-      accent-color: var(--primary-color);
-      cursor: pointer;
-    }
-
-    .order-tag {
-      font-size: 0.71rem;
-      font-weight: 700;
-      padding: 1px 6px;
-      border-radius: 4px;
-      background: var(--surface-sub);
-      color: var(--text-main);
-      border: 1px solid var(--border-color);
-    }
-
-    .card-header-actions {
-      display: flex;
-      align-items: center;
-      gap: 3px;
-    }
+    .card-meta { display: flex; align-items: center; gap: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .card-check { width: 14px; height: 14px; accent-color: var(--primary-color); cursor: pointer; }
+    .order-tag { font-size: 0.71rem; font-weight: 700; padding: 1px 6px; border-radius: 4px; background: var(--surface-sub); color: var(--text-main); border: 1px solid var(--border-color); }
+    .card-header-actions { display: flex; align-items: center; gap: 3px; }
 
     .canvas-wrapper {
       position: relative;
@@ -518,29 +379,13 @@
       background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
     }
 
-    .canvas-wrapper.bg-light {
-      background-color: #ffffff;
-    }
+    .canvas-wrapper.bg-light { background-color: #ffffff; }
+    .canvas-wrapper.bg-dark { background-color: #0e0f13; }
 
-    .canvas-wrapper.bg-dark {
-      background-color: #0e0f13;
-    }
+    canvas { display: block; cursor: grab; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25); }
+    canvas.locked-cursor { cursor: not-allowed; }
+    canvas:active:not(.locked-cursor) { cursor: grabbing; }
 
-    canvas {
-      display: block;
-      cursor: grab;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
-    }
-
-    canvas.locked-cursor {
-      cursor: not-allowed;
-    }
-
-    canvas:active:not(.locked-cursor) {
-      cursor: grabbing;
-    }
-
-    /* 200% 돋보기 오버레이 */
     .loupe-overlay {
       position: absolute;
       top: 10px;
@@ -557,88 +402,24 @@
       z-index: 10;
     }
 
-    .loupe-overlay canvas {
-      width: 96px;
-      height: 96px;
-      box-shadow: none;
-    }
+    .loupe-overlay canvas { width: 96px; height: 96px; box-shadow: none; }
 
-    .card-body {
-      padding: 12px 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 9px;
-    }
+    .card-body { padding: 12px 14px; display: flex; flex-direction: column; gap: 9px; }
+    .folder-assign-row { display: flex; align-items: center; gap: 6px; font-size: 0.77rem; color: var(--text-sub); }
+    .folder-assign-row select { flex: 1; padding: 0 8px; height: 26px; font-size: 0.77rem; }
 
-    .folder-assign-row {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 0.77rem;
-      color: var(--text-sub);
-    }
+    .slider-row { display: flex; align-items: center; gap: 8px; }
+    .slider-row label { font-size: 0.77rem; color: var(--text-sub); width: 44px; }
+    .slider-row input[type="range"] { flex: 1; accent-color: var(--primary-color); cursor: pointer; }
+    .slider-row span { font-size: 0.77rem; width: 42px; text-align: right; font-variant-numeric: tabular-nums; }
 
-    .folder-assign-row select {
-      flex: 1;
-      padding: 0 8px;
-      height: 26px;
-      font-size: 0.77rem;
-    }
+    .filename-row { display: flex; align-items: center; gap: 6px; }
+    .filename-input { flex: 1; height: 28px; }
+    .ext-label { font-size: 0.78rem; color: var(--text-sub); }
 
-    .slider-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
+    .card-actions { display: flex; gap: 6px; }
+    .card-actions button { flex: 1; height: 30px; padding: 0 8px; font-size: 0.77rem; }
 
-    .slider-row label {
-      font-size: 0.77rem;
-      color: var(--text-sub);
-      width: 44px;
-    }
-
-    .slider-row input[type="range"] {
-      flex: 1;
-      accent-color: var(--primary-color);
-      cursor: pointer;
-    }
-
-    .slider-row span {
-      font-size: 0.77rem;
-      width: 42px;
-      text-align: right;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .filename-row {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .filename-input {
-      flex: 1;
-      height: 28px;
-    }
-
-    .ext-label {
-      font-size: 0.78rem;
-      color: var(--text-sub);
-    }
-
-    .card-actions {
-      display: flex;
-      gap: 6px;
-    }
-
-    .card-actions button {
-      flex: 1;
-      height: 30px;
-      padding: 0 8px;
-      font-size: 0.77rem;
-    }
-
-    /* 모달 공통 */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -650,9 +431,7 @@
       padding: 20px;
     }
 
-    .modal-backdrop.open {
-      display: flex;
-    }
+    .modal-backdrop.open { display: flex; }
 
     .modal-box {
       background: var(--surface-color);
@@ -677,23 +456,9 @@
       gap: 12px;
     }
 
-    .modal-header h2 {
-      font-size: 1rem;
-      font-weight: 700;
-    }
-
-    .modal-header p {
-      font-size: 0.78rem;
-      color: var(--text-sub);
-      margin-top: 2px;
-    }
-
-    .modal-toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-    }
+    .modal-header h2 { font-size: 1rem; font-weight: 700; }
+    .modal-header p { font-size: 0.78rem; color: var(--text-sub); margin-top: 2px; }
+    .modal-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 
     .compare-stage-wrap {
       flex: 1;
@@ -717,13 +482,8 @@
       background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
     }
 
-    .compare-stage-wrap.bg-light {
-      background-color: #ffffff;
-    }
-
-    .compare-stage-wrap.bg-dark {
-      background-color: #0e0f13;
-    }
+    .compare-stage-wrap.bg-light { background-color: #ffffff; }
+    .compare-stage-wrap.bg-dark { background-color: #0e0f13; }
 
     .compare-slot {
       display: flex;
@@ -738,97 +498,19 @@
       box-shadow: var(--shadow-sm);
     }
 
-    .compare-slot canvas {
-      cursor: default;
-      box-shadow: none;
-      border: 1px dashed rgba(92, 124, 250, 0.5);
-    }
+    .compare-slot canvas { cursor: default; box-shadow: none; border: 1px dashed rgba(92, 124, 250, 0.5); }
+    .compare-slot-title { font-size: 0.78rem; font-weight: 700; max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .compare-slot select { width: 180px; font-size: 0.74rem; height: 26px; }
+    .compare-slot-control { display: flex; align-items: center; gap: 6px; width: 180px; font-size: 0.72rem; color: var(--text-sub); }
+    .compare-slot-control input[type="range"] { flex: 1; accent-color: var(--primary-color); }
 
-    .compare-slot-title {
-      font-size: 0.78rem;
-      font-weight: 700;
-      max-width: 180px;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    .compare-slot select {
-      width: 180px;
-      font-size: 0.74rem;
-      height: 26px;
-    }
-
-    .compare-slot-control {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      width: 180px;
-      font-size: 0.72rem;
-      color: var(--text-sub);
-    }
-
-    .compare-slot-control input[type="range"] {
-      flex: 1;
-      accent-color: var(--primary-color);
-    }
-
-    /* 스탠딩 붙이기 모달 */
-    .stitch-body {
-      flex: 1;
-      padding: 18px 20px;
-      overflow: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .stitch-order-panel {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      padding: 12px;
-      background: var(--surface-sub);
-      border: 1px solid var(--border-color);
-      border-radius: 10px;
-    }
-
-    .stitch-panel-label {
-      font-size: 0.77rem;
-      font-weight: 700;
-      color: var(--text-sub);
-    }
-
-    .stitch-selector-list {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .stitch-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      padding: 4px 8px;
-      border-radius: 8px;
-      border: 1px solid var(--border-color);
-      background: var(--surface-color);
-      font-size: 0.78rem;
-    }
-
-    .stitch-chip.checked {
-      border-color: var(--primary-color);
-      background: var(--badge-bg);
-      color: var(--badge-text);
-      font-weight: 600;
-    }
-
-    .stitch-chip label {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      cursor: pointer;
-    }
+    .stitch-body { flex: 1; padding: 18px 20px; overflow: auto; display: flex; flex-direction: column; gap: 14px; }
+    .stitch-order-panel { display: flex; flex-direction: column; gap: 8px; padding: 12px; background: var(--surface-sub); border: 1px solid var(--border-color); border-radius: 10px; }
+    .stitch-panel-label { font-size: 0.77rem; font-weight: 700; color: var(--text-sub); }
+    .stitch-selector-list { display: flex; flex-wrap: wrap; gap: 8px; }
+    .stitch-chip { display: inline-flex; align-items: center; gap: 5px; padding: 4px 8px; border-radius: 8px; border: 1px solid var(--border-color); background: var(--surface-color); font-size: 0.78rem; }
+    .stitch-chip.checked { border-color: var(--primary-color); background: var(--badge-bg); color: var(--badge-text); font-weight: 600; }
+    .stitch-chip label { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; }
 
     .stitch-preview-box {
       flex: 1;
@@ -853,23 +535,13 @@
       background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
     }
 
-    .stitch-preview-box.bg-white {
-      background-color: #ffffff;
-    }
-
-    .stitch-preview-box canvas {
-      max-width: 100%;
-      max-height: 440px;
-      width: auto;
-      height: auto;
-      cursor: default;
-    }
+    .stitch-preview-box.bg-white { background-color: #ffffff; }
+    .stitch-preview-box canvas { max-width: 100%; max-height: 440px; width: auto; height: auto; cursor: default; }
   </style>
 </head>
 <body>
 
   <header>
-    <!-- 1행: 타이틀 / 규격·포맷·저장 / 우측 구석 다크·화이트 토글 -->
     <div class="header-row-1">
       <div class="row1-main-controls">
         <h1 class="brand-title">스탠딩 재단기</h1>
@@ -884,6 +556,7 @@
         </select>
 
         <div class="control-group">
+          <span class="scope-badge" id="dimScopeBadge" title="현재 크기 설정이 적용되는 범위">기본</span>
           <label for="targetWidth">너비</label>
           <input type="number" id="targetWidth" value="720" min="10" max="8000" />
           <button type="button" class="btn-secondary btn-icon-xs" id="lockRatioBtn" title="비율 잠금 전환">
@@ -937,7 +610,6 @@
         </button>
       </div>
 
-      <!-- 우측 구석 화이트/다크 모드 전환 토글 -->
       <div class="row1-right-corner">
         <button type="button" class="btn-secondary btn-icon" id="themeToggleBtn" title="화이트 / 블랙 모드 전환" aria-label="테마 전환">
           <svg id="sunIcon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -958,7 +630,6 @@
       </div>
     </div>
 
-    <!-- 2행: 일괄 파일명 / 편집 & 보기 도구 -->
     <div class="header-row-2">
       <div class="toolbar-cluster batch-rename-box">
         <span class="cluster-label">일괄 파일명</span>
@@ -987,7 +658,6 @@
       </div>
     </div>
 
-    <!-- 3행: 폴더 탭 & 폴더 이름 수정/삭제 & 선택 카드 일괄 이동 -->
     <div class="header-row-3">
       <div class="folder-tabs" id="folderTabs"></div>
 
@@ -1026,7 +696,6 @@
     <div class="grid-container" id="gridContainer"></div>
   </main>
 
-  <!-- 스탠딩 비교 모달 -->
   <div class="modal-backdrop" id="compareBackdrop">
     <div class="modal-box">
       <div class="modal-header">
@@ -1040,7 +709,6 @@
     </div>
   </div>
 
-  <!-- 스탠딩 붙이기 모달 (가로 / 세로 / 격자 2×2 등 다중 배치 지원) -->
   <div class="modal-backdrop" id="stitchBackdrop">
     <div class="modal-box">
       <div class="modal-header">
@@ -1059,15 +727,15 @@
           </div>
           <div class="control-group" id="stitchColsGroup" style="display:none;">
             <label for="stitchColsInput">열(가로 칸)</label>
-            <input type="number" id="stitchColsInput" value="2" min="1" max="12" style="width:54px;" title="한 줄에 배치할 스탠딩 수 (2 입력 시 위 2개, 아래 2개)" />
+            <input type="number" id="stitchColsInput" value="2" min="1" max="12" style="width:54px;" />
           </div>
           <div class="control-group">
             <label for="stitchGapInput" id="stitchGapXLabel">간격(px)</label>
-            <input type="number" id="stitchGapInput" value="0" min="-500" max="500" style="width:68px;" title="음수 입력 시 캐릭터가 서로 겹칩니다" />
+            <input type="number" id="stitchGapInput" value="0" min="-500" max="500" style="width:68px;" />
           </div>
           <div class="control-group" id="stitchGapYGroup" style="display:none;">
             <label for="stitchGapYInput">세로 간격</label>
-            <input type="number" id="stitchGapYInput" value="0" min="-500" max="500" style="width:68px;" title="위·아래 줄 간격 (음수 입력 시 겹침)" />
+            <input type="number" id="stitchGapYInput" value="0" min="-500" max="500" style="width:68px;" />
           </div>
           <div class="control-group">
             <label for="stitchBgSelect">배경</label>
@@ -1104,6 +772,7 @@
     const zipStructureSelect = document.getElementById('zipStructureSelect');
     const gridContainer = document.getElementById('gridContainer');
 
+    const dimScopeBadge = document.getElementById('dimScopeBadge');
     const targetWidthInput = document.getElementById('targetWidth');
     const targetHeightInput = document.getElementById('targetHeight');
     const ratioDisplay = document.getElementById('ratioDisplay');
@@ -1175,7 +844,20 @@
     const BG_MODES = ['checker', 'light', 'dark'];
     const BG_LABELS = { checker: '배경: 체크', light: '배경: 밝음', dark: '배경: 어두움' };
 
-    let folders = [{ id: 'default', name: '기본 폴더' }];
+    let targetWidth = 720;
+    let targetHeight = 1440;
+    let isRatioLocked = false;
+    let lockedRatio = targetWidth / targetHeight;
+
+    let folders = [{
+      id: 'default',
+      name: '기본 폴더',
+      width: 720,
+      height: 1440,
+      preset: '720x1440',
+      isRatioLocked: false,
+      lockedRatio: 720 / 1440
+    }];
     let activeFolderId = 'ALL';
     let folderRepresentativeMap = {};
 
@@ -1183,10 +865,6 @@
     let checkedCardIds = new Set();
     let stitchOrderList = [];
 
-    let targetWidth = 720;
-    let targetHeight = 1440;
-    let isRatioLocked = false;
-    let lockedRatio = targetWidth / targetHeight;
     let outputQuality = 0.9;
     let isBatchMoveMode = true;
     let canvasBgMode = 'checker';
@@ -1203,15 +881,71 @@
     let dragSnapshotTaken = false;
     let selectedItemId = null;
 
+    function getFolderById(folderId) {
+      return folders.find(f => f.id === (folderId || 'default')) || folders[0];
+    }
+
+    function ensureFolderDims(folder) {
+      if (!folder.width || folder.width <= 0) folder.width = targetWidth;
+      if (!folder.height || folder.height <= 0) folder.height = targetHeight;
+      if (typeof folder.isRatioLocked !== 'boolean') folder.isRatioLocked = isRatioLocked;
+      if (typeof folder.lockedRatio !== 'number' || !folder.lockedRatio) {
+        folder.lockedRatio = folder.width / folder.height;
+      }
+      if (!folder.preset) folder.preset = `${folder.width}x${folder.height}`;
+    }
+
+    function getItemDims(item) {
+      const f = getFolderById(item?.folderId || 'default');
+      if (f) {
+        ensureFolderDims(f);
+        return { w: f.width, h: f.height };
+      }
+      return { w: targetWidth, h: targetHeight };
+    }
+
+    function getActiveDimTarget() {
+      if (activeFolderId !== 'ALL') {
+        const f = getFolderById(activeFolderId);
+        if (f) {
+          ensureFolderDims(f);
+          return f;
+        }
+      }
+      return null;
+    }
+
+    function syncDimControlsFromActiveFolder() {
+      const f = getActiveDimTarget();
+      if (f) {
+        targetWidth = f.width;
+        targetHeight = f.height;
+        isRatioLocked = f.isRatioLocked;
+        lockedRatio = f.lockedRatio;
+        dimScopeBadge.textContent = f.name;
+        const optExists = Array.from(presetSelect.options).some(o => o.value === `${f.width}x${f.height}`);
+        presetSelect.value = optExists ? `${f.width}x${f.height}` : 'custom';
+      } else {
+        dimScopeBadge.textContent = '기본';
+        const optExists = Array.from(presetSelect.options).some(o => o.value === `${targetWidth}x${targetHeight}`);
+        presetSelect.value = optExists ? `${targetWidth}x${targetHeight}` : 'custom';
+      }
+      targetWidthInput.value = targetWidth;
+      targetHeightInput.value = targetHeight;
+      lockRatioBtn.classList.toggle('active', isRatioLocked);
+      iconLocked.style.display = isRatioLocked ? 'block' : 'none';
+      iconUnlocked.style.display = isRatioLocked ? 'none' : 'block';
+      updateRatioBadge();
+      updateSizeSpecBadge();
+    }
+
     function openDB() {
       return new Promise((resolve, reject) => {
         if (!('indexedDB' in window)) return reject(new Error('IndexedDB 미지원'));
         const req = indexedDB.open(DB_NAME, 1);
         req.onupgradeneeded = () => {
           const db = req.result;
-          if (!db.objectStoreNames.contains(DB_STORE)) {
-            db.createObjectStore(DB_STORE);
-          }
+          if (!db.objectStoreNames.contains(DB_STORE)) db.createObjectStore(DB_STORE);
         };
         req.onsuccess = () => resolve(req.result);
         req.onerror = () => reject(req.error);
@@ -1268,17 +1002,13 @@
         const db = await openDB();
         const tx = db.transaction(DB_STORE, 'readwrite');
         tx.objectStore(DB_STORE).put({ meta, items: serializedItems }, DB_KEY);
-      } catch (err) {
-        // 스토리지 한계 시 무시
-      }
+      } catch (err) {}
     }
 
     function updateSizeSpecBadge() {
       const pixels = targetWidth * targetHeight;
       const mime = formatSelect.value;
-      const bytesPerPixel = mime === 'image/webp'
-        ? (0.18 + outputQuality * 0.55)
-        : (0.85 + outputQuality * 0.85);
+      const bytesPerPixel = mime === 'image/webp' ? (0.18 + outputQuality * 0.55) : (0.85 + outputQuality * 0.85);
       const estMB = (pixels * bytesPerPixel) / (1024 * 1024);
 
       if (estMB > 1.0) {
@@ -1295,13 +1025,10 @@
       for (const id of checkedCardIds) {
         if (!validIds.has(id)) checkedCardIds.delete(id);
       }
-
       if (checkedCardIds.size > 0) {
         bulkMoveBar.classList.add('visible');
         bulkSelectedCount.textContent = `${checkedCardIds.size}개 선택`;
-        bulkTargetFolderSelect.innerHTML = folders.map(f =>
-          `<option value="${f.id}">${f.name}</option>`
-        ).join('');
+        bulkTargetFolderSelect.innerHTML = folders.map(f => `<option value="${f.id}">${f.name}</option>`).join('');
       } else {
         bulkMoveBar.classList.remove('visible');
       }
@@ -1316,6 +1043,7 @@
       allBtn.textContent = `전체 (${items.length})`;
       allBtn.addEventListener('click', () => {
         activeFolderId = 'ALL';
+        syncDimControlsFromActiveFolder();
         renderFolderTabs();
         rebuildVisibleCards();
         saveSessionToDB();
@@ -1323,13 +1051,15 @@
       folderTabs.appendChild(allBtn);
 
       folders.forEach(f => {
+        ensureFolderDims(f);
         const count = items.filter(i => (i.folderId || 'default') === f.id).length;
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = `folder-tab${activeFolderId === f.id ? ' active' : ''}`;
-        btn.textContent = `${f.name} (${count})`;
+        btn.innerHTML = `${f.name} (${count})<span class="tab-dim">${f.width}×${f.height}</span>`;
         btn.addEventListener('click', () => {
           activeFolderId = f.id;
+          syncDimControlsFromActiveFolder();
           renderFolderTabs();
           rebuildVisibleCards();
           saveSessionToDB();
@@ -1347,9 +1077,18 @@
       const name = newFolderNameInput.value.trim();
       if (!name) return;
       const id = `folder_${Date.now()}`;
-      folders.push({ id, name });
+      folders.push({
+        id,
+        name,
+        width: targetWidth,
+        height: targetHeight,
+        preset: presetSelect.value,
+        isRatioLocked,
+        lockedRatio
+      });
       activeFolderId = id;
       newFolderNameInput.value = '';
+      syncDimControlsFromActiveFolder();
       renderFolderTabs();
       rebuildVisibleCards();
       saveSessionToDB();
@@ -1369,6 +1108,7 @@
       const nextName = prompt('새 폴더 이름을 입력하세요:', folder.name);
       if (!nextName || !nextName.trim()) return;
       folder.name = nextName.trim();
+      syncDimControlsFromActiveFolder();
       renderFolderTabs();
       rebuildVisibleCards();
       saveSessionToDB();
@@ -1382,11 +1122,15 @@
 
       pushUndoSnapshot();
       items.forEach(item => {
-        if (item.folderId === activeFolderId) item.folderId = 'default';
+        if (item.folderId === activeFolderId) {
+          item.folderId = 'default';
+          clampCropBox(item);
+        }
       });
       delete folderRepresentativeMap[activeFolderId];
       folders = folders.filter(f => f.id !== activeFolderId);
       activeFolderId = 'ALL';
+      syncDimControlsFromActiveFolder();
       renderFolderTabs();
       rebuildVisibleCards();
       saveSessionToDB();
@@ -1401,6 +1145,7 @@
       items.forEach(item => {
         if (checkedCardIds.has(item.id)) {
           item.folderId = targetId;
+          clampCropBox(item);
         }
       });
       checkedCardIds.clear();
@@ -1425,9 +1170,7 @@
       stitchOrderList = stitchOrderList.filter(entry => validMap.has(entry.id));
       const existingIds = new Set(stitchOrderList.map(e => e.id));
       items.forEach(item => {
-        if (!existingIds.has(item.id)) {
-          stitchOrderList.push({ id: item.id, enabled: true });
-        }
+        if (!existingIds.has(item.id)) stitchOrderList.push({ id: item.id, enabled: true });
       });
     }
 
@@ -1467,9 +1210,7 @@
       const divisor = gcd(targetWidth, targetHeight);
       const rw = targetWidth / divisor;
       const rh = targetHeight / divisor;
-      ratioDisplay.textContent = (rw <= 20 && rh <= 20)
-        ? `${rw} : ${rh}`
-        : `1 : ${(targetHeight / targetWidth).toFixed(2)}`;
+      ratioDisplay.textContent = (rw <= 20 && rh <= 20) ? `${rw} : ${rh}` : `1 : ${(targetHeight / targetWidth).toFixed(2)}`;
     }
 
     function pushUndoSnapshot() {
@@ -1479,6 +1220,7 @@
         targetHeight,
         isRatioLocked,
         lockedRatio,
+        folders: folders.map(f => ({ ...f })),
         items: items.map(item => ({
           id: item.id,
           folderId: item.folderId || 'default',
@@ -1505,22 +1247,18 @@
       updateUndoButton();
 
       isRestoring = true;
+      if (Array.isArray(snap.folders) && snap.folders.length > 0) {
+        folders = snap.folders.map(f => ({ ...f }));
+      }
       targetWidth = snap.targetWidth;
       targetHeight = snap.targetHeight;
       isRatioLocked = snap.isRatioLocked;
       lockedRatio = snap.lockedRatio;
 
-      targetWidthInput.value = targetWidth;
-      targetHeightInput.value = targetHeight;
-      lockRatioBtn.classList.toggle('active', isRatioLocked);
-      iconLocked.style.display = isRatioLocked ? 'block' : 'none';
-      iconUnlocked.style.display = isRatioLocked ? 'none' : 'block';
-      updateRatioBadge();
-      updateSizeSpecBadge();
+      syncDimControlsFromActiveFolder();
 
       const byId = new Map(items.map(i => [i.id, i]));
       const nextItems = [];
-
       snap.items.forEach(sItem => {
         const existing = byId.get(sItem.id);
         if (existing) {
@@ -1561,8 +1299,7 @@
 
     themeToggleBtn.addEventListener('click', () => {
       const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-      const nextTheme = isDark ? 'light' : 'dark';
-      applyThemeUI(nextTheme);
+      applyThemeUI(isDark ? 'light' : 'dark');
       items.forEach(item => drawPreview(item));
       if (compareBackdrop.classList.contains('open')) renderCompareStage();
       saveSessionToDB();
@@ -1576,8 +1313,7 @@
 
     canvasBgToggleBtn.addEventListener('click', () => {
       const idx = BG_MODES.indexOf(canvasBgMode);
-      const nextMode = BG_MODES[(idx + 1) % BG_MODES.length];
-      applyCanvasBgMode(nextMode);
+      applyCanvasBgMode(BG_MODES[(idx + 1) % BG_MODES.length]);
       saveSessionToDB();
     });
 
@@ -1585,6 +1321,11 @@
       pushUndoSnapshot();
       isRatioLocked = !isRatioLocked;
       lockedRatio = targetWidth / targetHeight;
+      const af = getActiveDimTarget();
+      if (af) {
+        af.isRatioLocked = isRatioLocked;
+        af.lockedRatio = lockedRatio;
+      }
       lockRatioBtn.classList.toggle('active', isRatioLocked);
       iconLocked.style.display = isRatioLocked ? 'block' : 'none';
       iconUnlocked.style.display = isRatioLocked ? 'none' : 'block';
@@ -1609,9 +1350,7 @@
 
     formatSelect.addEventListener('change', () => {
       const ext = formatSelect.value === 'image/webp' ? '.webp' : '.png';
-      document.querySelectorAll('.ext-label').forEach(el => {
-        el.textContent = ext;
-      });
+      document.querySelectorAll('.ext-label').forEach(el => { el.textContent = ext; });
       updateSizeSpecBadge();
       saveSessionToDB();
     });
@@ -1627,9 +1366,7 @@
 
     qualityRange.addEventListener('change', () => saveSessionToDB());
 
-    function gcd(a, b) {
-      return b === 0 ? a : gcd(b, a % b);
-    }
+    function gcd(a, b) { return b === 0 ? a : gcd(b, a % b); }
 
     function updateTargetDimensions(changedAxis = null, recordHistory = true) {
       let w = parseInt(targetWidthInput.value, 10);
@@ -1649,17 +1386,29 @@
         if (recordHistory) pushUndoSnapshot();
         targetWidth = w;
         targetHeight = h;
-        if (!isRatioLocked) {
-          lockedRatio = w / h;
+        if (!isRatioLocked) lockedRatio = w / h;
+
+        const af = getActiveDimTarget();
+        if (af) {
+          af.width = w;
+          af.height = h;
+          af.preset = presetSelect.value;
+          af.isRatioLocked = isRatioLocked;
+          af.lockedRatio = lockedRatio;
+          items.filter(i => (i.folderId || 'default') === af.id).forEach(item => {
+            clampCropBox(item);
+            drawPreview(item);
+          });
+        } else {
+          items.forEach(item => {
+            clampCropBox(item);
+            drawPreview(item);
+          });
         }
 
         updateRatioBadge();
         updateSizeSpecBadge();
-
-        items.forEach(item => {
-          clampCropBox(item);
-          drawPreview(item);
-        });
+        renderFolderTabs();
         if (compareBackdrop.classList.contains('open')) renderCompareStage();
         if (stitchBackdrop.classList.contains('open')) drawStitchCanvas();
         saveSessionToDB();
@@ -1668,6 +1417,8 @@
 
     presetSelect.addEventListener('change', (e) => {
       if (e.target.value === 'custom') {
+        const af = getActiveDimTarget();
+        if (af) af.preset = 'custom';
         saveSessionToDB();
         return;
       }
@@ -1702,14 +1453,10 @@
 
       targets.forEach((item, index) => {
         const coreName = base ? base : item.originalName;
-        const numPart = (base && hasNumbering)
-          ? `_${String(startNum + index).padStart(2, '0')}`
-          : '';
+        const numPart = (base && hasNumbering) ? `_${String(startNum + index).padStart(2, '0')}` : '';
         const newName = `${prefix}${coreName}${numPart}${suffix}`;
         item.filename = newName;
-        if (item.filenameInput) {
-          item.filenameInput.value = newName;
-        }
+        if (item.filenameInput) item.filenameInput.value = newName;
       });
       saveSessionToDB();
     });
@@ -1773,12 +1520,7 @@
       }
 
       if (!found) return { x: 0, y: 0, w: img.width, h: img.height };
-      return {
-        x: minX,
-        y: minY,
-        w: Math.max(1, maxX - minX),
-        h: Math.max(1, maxY - minY)
-      };
+      return { x: minX, y: minY, w: Math.max(1, maxX - minX), h: Math.max(1, maxY - minY) };
     }
 
     function handleFiles(fileList) {
@@ -1828,15 +1570,14 @@
     }
 
     function getMaxCropBoxSize(imgW, imgH, targetRatio) {
-      if (imgW / imgH > targetRatio) {
-        return { w: imgH * targetRatio, h: imgH };
-      } else {
-        return { w: imgW, h: imgW / targetRatio };
-      }
+      return (imgW / imgH > targetRatio)
+        ? { w: imgH * targetRatio, h: imgH }
+        : { w: imgW, h: imgW / targetRatio };
     }
 
     function resetFrameToBottomEdge(item) {
-      const targetRatio = targetWidth / targetHeight;
+      const dims = getItemDims(item);
+      const targetRatio = dims.w / dims.h;
       const maxBox = getMaxCropBoxSize(item.img.width, item.img.height, targetRatio);
 
       let desiredH = item.bounds.h * 1.06;
@@ -1846,9 +1587,7 @@
         desiredH = desiredW / targetRatio;
       }
 
-      const calculatedZoom = maxBox.w / desiredW;
-      item.zoom = Math.min(3.5, Math.max(1.0, calculatedZoom));
-
+      item.zoom = Math.min(3.5, Math.max(1.0, maxBox.w / desiredW));
       const cropH = maxBox.w / item.zoom / targetRatio;
       const rawCenterX = item.bounds.x + item.bounds.w / 2;
       item.centerX = item.flipX ? (item.img.width - rawCenterX) : rawCenterX;
@@ -1858,7 +1597,8 @@
     }
 
     function getCurrentCropRect(item) {
-      const targetRatio = targetWidth / targetHeight;
+      const dims = getItemDims(item);
+      const targetRatio = dims.w / dims.h;
       const maxBox = getMaxCropBoxSize(item.img.width, item.img.height, targetRatio);
       const safeZoom = Math.max(1.0, item.zoom);
       const cropW = maxBox.w / safeZoom;
@@ -1874,7 +1614,6 @@
     function clampCropBox(item) {
       item.zoom = Math.min(3.5, Math.max(1.0, item.zoom));
       const rect = getCurrentCropRect(item);
-
       const minCenterX = rect.w / 2;
       const maxCenterX = Math.max(minCenterX, item.img.width - rect.w / 2);
       const minCenterY = rect.h / 2;
@@ -1939,12 +1678,13 @@
     function renderCard(item) {
       const globalIdx = items.findIndex(i => i.id === item.id);
       const ext = formatSelect.value === 'image/webp' ? '.webp' : '.png';
+      const dims = getItemDims(item);
       const card = document.createElement('div');
       card.className = `card${item.posLocked ? ' pos-locked' : ''}`;
       card.dataset.id = item.id;
 
       const folderOptionsHtml = folders.map(f =>
-        `<option value="${f.id}" ${(item.folderId || 'default') === f.id ? 'selected' : ''}>${f.name}</option>`
+        `<option value="${f.id}" ${(item.folderId || 'default') === f.id ? 'selected' : ''}>${f.name} (${f.width}×${f.height})</option>`
       ).join('');
 
       card.innerHTML = `
@@ -1952,7 +1692,7 @@
           <div class="card-meta">
             <input type="checkbox" class="card-check" ${checkedCardIds.has(item.id) ? 'checked' : ''} title="다중 선택" />
             <span class="order-tag">#${globalIdx + 1}</span>
-            <span>${item.img.width}×${item.img.height}</span>
+            <span>${item.img.width}×${item.img.height} → ${dims.w}×${dims.h}</span>
           </div>
           <div class="card-header-actions">
             <button type="button" class="btn-secondary btn-icon-xs copy-style-btn" title="이 카드의 배율·위치를 같은 폴더 내 다른 스탠딩에 적용">
@@ -2054,6 +1794,7 @@
       folderSelect.addEventListener('change', (e) => {
         pushUndoSnapshot();
         item.folderId = e.target.value;
+        clampCropBox(item);
         renderFolderTabs();
         rebuildVisibleCards();
         saveSessionToDB();
@@ -2084,18 +1825,11 @@
           canvas,
           Math.max(0, Math.min(canvas.width - srcSize, cx - srcSize / 2)),
           Math.max(0, Math.min(canvas.height - srcSize, cy - srcSize / 2)),
-          srcSize,
-          srcSize,
-          0,
-          0,
-          96,
-          96
+          srcSize, srcSize, 0, 0, 96, 96
         );
       });
 
-      canvas.addEventListener('mouseleave', () => {
-        loupeOverlay.style.display = 'none';
-      });
+      canvas.addEventListener('mouseleave', () => { loupeOverlay.style.display = 'none'; });
 
       const startDrag = (e) => {
         selectCard(item.id);
@@ -2115,10 +1849,7 @@
         selectCard(item.id);
         if (!wheelTimer) pushUndoSnapshot();
         clearTimeout(wheelTimer);
-        wheelTimer = setTimeout(() => {
-          wheelTimer = null;
-          saveSessionToDB();
-        }, 250);
+        wheelTimer = setTimeout(() => { wheelTimer = null; saveSessionToDB(); }, 250);
 
         const delta = e.deltaY < 0 ? 0.06 : -0.06;
         item.zoom = Math.min(3.5, Math.max(1.0, item.zoom + delta));
@@ -2132,10 +1863,7 @@
 
       let sliderSnapshotTaken = false;
       zoomSlider.addEventListener('pointerdown', () => {
-        if (!sliderSnapshotTaken) {
-          pushUndoSnapshot();
-          sliderSnapshotTaken = true;
-        }
+        if (!sliderSnapshotTaken) { pushUndoSnapshot(); sliderSnapshotTaken = true; }
       });
       zoomSlider.addEventListener('input', (e) => {
         item.zoom = Math.max(1.0, parseFloat(e.target.value));
@@ -2145,19 +1873,13 @@
         if (compareBackdrop.classList.contains('open')) renderCompareStage();
         if (stitchBackdrop.classList.contains('open')) drawStitchCanvas();
       });
-      zoomSlider.addEventListener('change', () => {
-        sliderSnapshotTaken = false;
-        saveSessionToDB();
-      });
+      zoomSlider.addEventListener('change', () => { sliderSnapshotTaken = false; saveSessionToDB(); });
 
       let nameTimer = null;
       filenameInput.addEventListener('input', (e) => {
         if (!nameTimer) pushUndoSnapshot();
         clearTimeout(nameTimer);
-        nameTimer = setTimeout(() => {
-          nameTimer = null;
-          saveSessionToDB();
-        }, 350);
+        nameTimer = setTimeout(() => { nameTimer = null; saveSessionToDB(); }, 350);
         item.filename = e.target.value;
       });
 
@@ -2211,11 +1933,7 @@
     const handleGlobalMove = (e) => {
       if (!draggingItem) return;
       if (e.cancelable) e.preventDefault();
-
-      if (!dragSnapshotTaken) {
-        pushUndoSnapshot();
-        dragSnapshotTaken = true;
-      }
+      if (!dragSnapshotTaken) { pushUndoSnapshot(); dragSnapshotTaken = true; }
 
       const clientX = e.touches ? e.touches[0].clientX : e.clientX;
       const clientY = e.touches ? e.touches[0].clientY : e.clientY;
@@ -2229,9 +1947,7 @@
     };
 
     const handleGlobalUp = () => {
-      if (draggingItem && dragSnapshotTaken) {
-        saveSessionToDB();
-      }
+      if (draggingItem && dragSnapshotTaken) saveSessionToDB();
       draggingItem = null;
       dragSnapshotTaken = false;
     };
@@ -2263,9 +1979,7 @@
       if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
 
       const step = e.shiftKey ? 10 : 2;
-      let dx = 0;
-      let dy = 0;
-
+      let dx = 0, dy = 0;
       if (e.key === 'ArrowLeft') dx = -step;
       if (e.key === 'ArrowRight') dx = step;
       if (e.key === 'ArrowUp') dy = -step;
@@ -2278,10 +1992,7 @@
 
         if (!keyTimer) pushUndoSnapshot();
         clearTimeout(keyTimer);
-        keyTimer = setTimeout(() => {
-          keyTimer = null;
-          saveSessionToDB();
-        }, 250);
+        keyTimer = setTimeout(() => { keyTimer = null; saveSessionToDB(); }, 250);
         moveFramesBy(activeItem, dx, dy);
       }
     });
@@ -2291,10 +2002,8 @@
       if (!canvas) return;
       const ctx = canvas.getContext('2d');
 
-      const maxW = 290;
-      const maxH = 340;
+      const maxW = 290, maxH = 340;
       const ratio = Math.min(maxW / item.img.width, maxH / item.img.height);
-
       canvas.width = Math.round(item.img.width * ratio);
       canvas.height = Math.round(item.img.height * ratio);
 
@@ -2331,7 +2040,6 @@
         ctx.strokeStyle = 'rgba(255, 255, 255, 0.42)';
         ctx.setLineDash([4, 4]);
         ctx.lineWidth = 1;
-
         ctx.beginPath();
         ctx.moveTo(sx + sw / 2, sy);
         ctx.lineTo(sx + sw / 2, sy + sh);
@@ -2354,7 +2062,6 @@
 
       const rect = getCurrentCropRect(item);
       const uniformScale = destCanvasW / rect.w;
-
       const drawX = destX - rect.x * uniformScale;
       const drawY = destY - rect.y * uniformScale;
       const drawW = item.img.width * uniformScale;
@@ -2400,22 +2107,21 @@
       }
 
       const stageH = 340;
-      const targetRatio = targetWidth / targetHeight;
-      const stageW = Math.max(70, Math.round(stageH * targetRatio));
-
       entries.forEach(({ folder, group, rep }) => {
+        ensureFolderDims(folder);
+        const stageW = Math.max(70, Math.round(stageH * (folder.width / folder.height)));
+
         const slot = document.createElement('div');
         slot.className = 'compare-slot';
 
         const cCanvas = document.createElement('canvas');
         cCanvas.width = stageW;
         cCanvas.height = stageH;
-        const ctx = cCanvas.getContext('2d');
-        drawCroppedItemToContext(rep, ctx, 0, 0, stageW, stageH);
+        drawCroppedItemToContext(rep, cCanvas.getContext('2d'), 0, 0, stageW, stageH);
 
         const title = document.createElement('div');
         title.className = 'compare-slot-title';
-        title.textContent = `${folder.name} (${group.length}장 중 1개)`;
+        title.textContent = `${folder.name} (${folder.width}×${folder.height})`;
 
         const repSelect = document.createElement('select');
         group.forEach((gItem, gIdx) => {
@@ -2471,23 +2177,15 @@
       renderCompareStage();
       compareBackdrop.classList.add('open');
     });
-
-    closeCompareBtn.addEventListener('click', () => {
-      compareBackdrop.classList.remove('open');
-    });
-
+    closeCompareBtn.addEventListener('click', () => compareBackdrop.classList.remove('open'));
     compareBackdrop.addEventListener('click', (e) => {
-      if (e.target === compareBackdrop) {
-        compareBackdrop.classList.remove('open');
-      }
+      if (e.target === compareBackdrop) compareBackdrop.classList.remove('open');
     });
 
-    // 스탠딩 붙이기: 가로 일렬 / 세로 일렬 / 격자(위 2개, 아래 2개 등) 지원
     function updateStitchLayoutControlsUI() {
       const layout = stitchLayoutSelect.value;
       const isGrid = layout === 'grid';
       const isVertical = layout === 'vertical';
-
       stitchColsGroup.style.display = isGrid ? 'inline-flex' : 'none';
       stitchGapYGroup.style.display = isGrid ? 'inline-flex' : 'none';
 
@@ -2497,7 +2195,7 @@
       } else if (isGrid) {
         const cols = Math.max(1, parseInt(stitchColsInput.value, 10) || 2);
         stitchGapXLabel.textContent = '가로 간격(px)';
-        stitchOrderLabel.textContent = `합본 대상 및 격자(${cols}열) 배치 순서 — 좌→우 채운 뒤 다음 줄로 이동 (예: ${cols}개씩 위/아래 배치)`;
+        stitchOrderLabel.textContent = `합본 대상 및 격자(${cols}열) 배치 순서 — 좌→우 채운 뒤 다음 줄로 이동`;
       } else {
         stitchGapXLabel.textContent = '간격(px)';
         stitchOrderLabel.textContent = '합본 대상 및 좌→우 배치 순서 (체크 후 좌/우 버튼으로 순서 변경)';
@@ -2518,9 +2216,6 @@
       const layout = stitchLayoutSelect.value;
       const prevSymbol = layout === 'vertical' ? '▲' : '◀';
       const nextSymbol = layout === 'vertical' ? '▼' : '▶';
-      const prevTitle = layout === 'vertical' ? '위로 이동' : '앞으로 이동';
-      const nextTitle = layout === 'vertical' ? '아래로 이동' : '뒤로 이동';
-
       const itemById = new Map(items.map(i => [i.id, i]));
 
       stitchOrderList.forEach((entry, orderIdx) => {
@@ -2551,7 +2246,6 @@
         prevBtn.className = 'btn-secondary btn-icon-xs';
         prevBtn.textContent = prevSymbol;
         prevBtn.disabled = orderIdx === 0;
-        prevBtn.title = prevTitle;
         prevBtn.addEventListener('click', () => {
           const [moved] = stitchOrderList.splice(orderIdx, 1);
           stitchOrderList.splice(orderIdx - 1, 0, moved);
@@ -2564,7 +2258,6 @@
         nextBtn.className = 'btn-secondary btn-icon-xs';
         nextBtn.textContent = nextSymbol;
         nextBtn.disabled = orderIdx === stitchOrderList.length - 1;
-        nextBtn.title = nextTitle;
         nextBtn.addEventListener('click', () => {
           const [moved] = stitchOrderList.splice(orderIdx, 1);
           stitchOrderList.splice(orderIdx + 1, 0, moved);
@@ -2595,43 +2288,32 @@
       if (selectedList.length === 0) {
         stitchCanvas.width = 400;
         stitchCanvas.height = 180;
-        const ctx = stitchCanvas.getContext('2d');
-        ctx.clearRect(0, 0, 400, 180);
+        stitchCanvas.getContext('2d').clearRect(0, 0, 400, 180);
         return;
       }
 
-      let cols = 1;
-      let rows = 1;
-      let gapX = 0;
-      let gapY = 0;
+      const cellDims = selectedList.map(getItemDims);
+      const cellW = Math.max(...cellDims.map(d => d.w));
+      const cellH = Math.max(...cellDims.map(d => d.h));
 
+      let cols = 1, rows = 1, gapX = 0, gapY = 0;
       if (layout === 'horizontal') {
         cols = selectedList.length;
-        rows = 1;
-        const rawGap = parseInt(stitchGapInput.value, 10);
-        gapX = isNaN(rawGap) ? 0 : Math.max(-targetWidth + 20, Math.min(500, rawGap));
-        gapY = 0;
+        gapX = Math.max(-cellW + 20, Math.min(500, parseInt(stitchGapInput.value, 10) || 0));
       } else if (layout === 'vertical') {
-        cols = 1;
         rows = selectedList.length;
-        const rawGap = parseInt(stitchGapInput.value, 10);
-        gapX = 0;
-        gapY = isNaN(rawGap) ? 0 : Math.max(-targetHeight + 20, Math.min(500, rawGap));
+        gapY = Math.max(-cellH + 20, Math.min(500, parseInt(stitchGapInput.value, 10) || 0));
       } else {
-        const rawCols = parseInt(stitchColsInput.value, 10);
-        cols = Math.max(1, Math.min(selectedList.length, isNaN(rawCols) ? 2 : rawCols));
+        cols = Math.max(1, Math.min(selectedList.length, parseInt(stitchColsInput.value, 10) || 2));
         rows = Math.ceil(selectedList.length / cols);
-
-        const rawGapX = parseInt(stitchGapInput.value, 10);
-        const rawGapY = parseInt(stitchGapYInput.value, 10);
-        gapX = isNaN(rawGapX) ? 0 : Math.max(-targetWidth + 20, Math.min(500, rawGapX));
-        gapY = isNaN(rawGapY) ? 0 : Math.max(-targetHeight + 20, Math.min(500, rawGapY));
+        gapX = Math.max(-cellW + 20, Math.min(500, parseInt(stitchGapInput.value, 10) || 0));
+        gapY = Math.max(-cellH + 20, Math.min(500, parseInt(stitchGapYInput.value, 10) || 0));
       }
 
-      const stepX = targetWidth + gapX;
-      const stepY = targetHeight + gapY;
-      const totalW = Math.max(targetWidth, targetWidth + stepX * (cols - 1));
-      const totalH = Math.max(targetHeight, targetHeight + stepY * (rows - 1));
+      const stepX = cellW + gapX;
+      const stepY = cellH + gapY;
+      const totalW = Math.max(cellW, cellW + stepX * (cols - 1));
+      const totalH = Math.max(cellH, cellH + stepY * (rows - 1));
 
       stitchCanvas.width = totalW;
       stitchCanvas.height = totalH;
@@ -2646,23 +2328,12 @@
       }
 
       selectedList.forEach((item, index) => {
-        let colIdx = 0;
-        let rowIdx = 0;
-
-        if (layout === 'horizontal') {
-          colIdx = index;
-          rowIdx = 0;
-        } else if (layout === 'vertical') {
-          colIdx = 0;
-          rowIdx = index;
-        } else {
-          colIdx = index % cols;
-          rowIdx = Math.floor(index / cols);
-        }
-
-        const xOffset = colIdx * stepX;
-        const yOffset = rowIdx * stepY;
-        drawCroppedItemToContext(item, ctx, xOffset, yOffset, targetWidth, targetHeight);
+        const d = cellDims[index];
+        const colIdx = layout === 'vertical' ? 0 : (layout === 'horizontal' ? index : index % cols);
+        const rowIdx = layout === 'horizontal' ? 0 : (layout === 'vertical' ? index : Math.floor(index / cols));
+        const xOffset = colIdx * stepX + Math.round((cellW - d.w) / 2);
+        const yOffset = rowIdx * stepY + (cellH - d.h);
+        drawCroppedItemToContext(item, ctx, xOffset, yOffset, d.w, d.h);
       });
     }
 
@@ -2677,46 +2348,35 @@
       renderStitchModal();
       stitchBackdrop.classList.add('open');
     });
-
-    closeStitchBtn.addEventListener('click', () => {
-      stitchBackdrop.classList.remove('open');
-    });
-
+    closeStitchBtn.addEventListener('click', () => stitchBackdrop.classList.remove('open'));
     stitchBackdrop.addEventListener('click', (e) => {
-      if (e.target === stitchBackdrop) {
-        stitchBackdrop.classList.remove('open');
-      }
+      if (e.target === stitchBackdrop) stitchBackdrop.classList.remove('open');
     });
-
-    stitchBgSelect.addEventListener('change', drawStitchCanvas);
-    stitchGapInput.addEventListener('input', drawStitchCanvas);
+    stitchLayoutSelect.addEventListener('change', () => { renderStitchModal(); saveSessionToDB(); });
+    stitchColsInput.addEventListener('input', () => { updateStitchLayoutControlsUI(); drawStitchCanvas(); saveSessionToDB(); });
+    stitchBgSelect.addEventListener('change', () => { drawStitchCanvas(); saveSessionToDB(); });
+    stitchGapInput.addEventListener('input', () => { drawStitchCanvas(); saveSessionToDB(); });
+    stitchGapYInput.addEventListener('input', () => { drawStitchCanvas(); saveSessionToDB(); });
 
     downloadStitchedBtn.addEventListener('click', () => {
-      const enabledCount = stitchOrderList.filter(e => e.enabled).length;
-      if (enabledCount === 0) return;
+      if (stitchOrderList.filter(e => e.enabled).length === 0) return;
       buildStitchedCanvas();
       const mime = formatSelect.value;
       const ext = mime === 'image/webp' ? 'webp' : 'png';
       const bgTag = stitchBgSelect.value === 'white' ? 'white' : 'transparent';
-
       stitchCanvas.toBlob((blob) => {
-        if (blob) {
-          triggerDownload(blob, `standing_stitched_${bgTag}.${ext}`);
-        }
+        if (blob) triggerDownload(blob, `standing_stitched_${bgTag}.${ext}`);
       }, mime, outputQuality);
     });
 
     function generateCroppedBlob(item, mimeType = 'image/png', quality = 0.9) {
       return new Promise((resolve) => {
+        const dims = getItemDims(item);
         const outCanvas = document.createElement('canvas');
-        outCanvas.width = targetWidth;
-        outCanvas.height = targetHeight;
-        const ctx = outCanvas.getContext('2d');
-        drawCroppedItemToContext(item, ctx, 0, 0, targetWidth, targetHeight);
-
-        outCanvas.toBlob((blob) => {
-          resolve(blob);
-        }, mimeType, quality);
+        outCanvas.width = dims.w;
+        outCanvas.height = dims.h;
+        drawCroppedItemToContext(item, outCanvas.getContext('2d'), 0, 0, dims.w, dims.h);
+        outCanvas.toBlob((blob) => resolve(blob), mimeType, quality);
       });
     }
 
@@ -2777,7 +2437,7 @@
         for (let i = 0; i < items.length; i++) {
           const blob = await generateCroppedBlob(items[i], mime, outputQuality);
           if (useFolderHierarchy) {
-            const folderObj = folders.find(f => f.id === (items[i].folderId || 'default'));
+            const folderObj = getFolderById(items[i].folderId);
             const safeFolder = (folderObj?.name || '기본 폴더').replace(/[\\/:*?"<>|]/g, '_');
             zip.file(getUniqueName(items[i].filename, i, `${safeFolder}/`), blob);
           } else {
@@ -2785,7 +2445,7 @@
           }
         }
         const content = await zip.generateAsync({ type: 'blob' });
-        triggerDownload(content, `standings_${targetWidth}x${targetHeight}.zip`);
+        triggerDownload(content, `standings_export.zip`);
       } else {
         for (let i = 0; i < items.length; i++) {
           const blob = await generateCroppedBlob(items[i], mime, outputQuality);
@@ -2804,18 +2464,24 @@
         if (rawMeta) {
           const m = JSON.parse(rawMeta);
           if (m.theme) applyThemeUI(m.theme);
-          if (Array.isArray(m.folders) && m.folders.length > 0) folders = m.folders;
-          if (m.activeFolderId) activeFolderId = m.activeFolderId;
-          if (m.folderRepresentativeMap && typeof m.folderRepresentativeMap === 'object') {
-            folderRepresentativeMap = m.folderRepresentativeMap;
-          }
-          if (Array.isArray(m.stitchOrderList)) {
-            stitchOrderList = m.stitchOrderList;
-          }
           if (m.targetWidth) targetWidth = m.targetWidth;
           if (m.targetHeight) targetHeight = m.targetHeight;
           if (typeof m.isRatioLocked === 'boolean') isRatioLocked = m.isRatioLocked;
           if (typeof m.lockedRatio === 'number') lockedRatio = m.lockedRatio;
+          if (Array.isArray(m.folders) && m.folders.length > 0) {
+            folders = m.folders;
+            folders.forEach(ensureFolderDims);
+          }
+          if (m.activeFolderId) activeFolderId = m.activeFolderId;
+          if (m.folderRepresentativeMap && typeof m.folderRepresentativeMap === 'object') {
+            folderRepresentativeMap = m.folderRepresentativeMap;
+          }
+          if (Array.isArray(m.stitchOrderList)) stitchOrderList = m.stitchOrderList;
+          if (m.stitchLayout) stitchLayoutSelect.value = m.stitchLayout;
+          if (m.stitchCols) stitchColsInput.value = m.stitchCols;
+          if (typeof m.stitchGapX === 'number') stitchGapInput.value = m.stitchGapX;
+          if (typeof m.stitchGapY === 'number') stitchGapYInput.value = m.stitchGapY;
+          if (m.stitchBg) stitchBgSelect.value = m.stitchBg;
           if (typeof m.outputQuality === 'number') {
             outputQuality = m.outputQuality;
             const pct = Math.round(outputQuality * 100);
@@ -2835,17 +2501,11 @@
           if (typeof m.batchSuffix === 'string') batchSuffixInput.value = m.batchSuffix;
         }
 
-        targetWidthInput.value = targetWidth;
-        targetHeightInput.value = targetHeight;
-        lockRatioBtn.classList.toggle('active', isRatioLocked);
-        iconLocked.style.display = isRatioLocked ? 'block' : 'none';
-        iconUnlocked.style.display = isRatioLocked ? 'none' : 'block';
+        syncDimControlsFromActiveFolder();
         updateMoveModeUI();
         applyCanvasBgMode(canvasBgMode);
         toggleGuidesBtn.classList.toggle('active', showGuides);
         toggleLoupeBtn.classList.toggle('active', isLoupeEnabled);
-        updateRatioBadge();
-        updateSizeSpecBadge();
 
         const db = await openDB();
         const saved = await new Promise((resolve) => {
@@ -2886,9 +2546,7 @@
           syncStitchOrderList();
           renderFolderTabs();
           rebuildVisibleCards();
-          if (items.length > 0) {
-            selectCard(items[0].id);
-          }
+          if (items.length > 0) selectCard(items[0].id);
         } else {
           renderFolderTabs();
         }
